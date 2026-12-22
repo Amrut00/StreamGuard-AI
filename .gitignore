@@ -1,0 +1,50 @@
+# Virtual environment and Python caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+credentials*.json
+secrets/
+*.pem
+*.key
+
+# Private captures, datasets and generated output
+screenshots/
+captures/
+recordings/
+data/
+outputs/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.bmp
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.webm
+
+# Downloaded model weights
+weights/
+*.pt
+*.pth
+*.onnx
+*.h5
+*.keras
+*.tflite
+*.safetensors
+*.ckpt
+*.weights
+
+# Local logs and operating system files
+*.log
+Thumbs.db
+.DS_Store
