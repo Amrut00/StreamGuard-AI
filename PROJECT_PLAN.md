@@ -10,13 +10,22 @@ Build a local Windows preview and learn practical computer vision engineering th
 | --- | --- | --- |
 | Phase 0 | Python environment and Git setup | Complete |
 | Phase 1 | Window capture, native previews, scaling and frame metrics | Complete |
-| Phase 2 through 2.4.1 | Local OCR, sensitive text matching, polygon redaction, delayed playback and tracking | Feature set frozen |
-| Phase 3 | Code cleanup and repository organization | Implemented locally |
-| Phase 4 | Formal evaluation and benchmarking | Planned |
+| Phase 2 through 2.4.1 | Local OCR, sensitive text matching, polygon redaction, delayed playback and tracking | Frozen baseline |
+| Phase 3 | Code cleanup and repository organization | Complete |
+| Phase 4.1–4.1.1 | [WebPII preparation and refinement](evaluation/README.md) | Complete |
+| Phase 4.2 | [Formal detection and redaction evaluation](evaluation/ACCURACY.md) | Baseline recorded |
+| Phase 4.2.1 | [Detailed failure analysis](evaluation/FAILURES.md) | Baseline recorded |
+| Phase 4.2.2 | Detection rule improvements | Next |
+| Phase 4.2.3 | Mask positioning and remaining detection issues | Planned |
+| Phase 4.2.4 | OCR performance optimization | Planned |
+| Phase 4.2.5 | Re-evaluation and independent validation | Planned |
+| Phase 4.3 | Video and temporal evaluation | Planned |
+| Phase 4.4 | Performance benchmarking | Planned |
+| Phase 4.5 | Consolidated evaluation report | Planned |
 | Phase 5 | Portfolio documentation and demonstration | Planned |
 | Future scope | OBS integration and NSFW detection | Unscheduled |
 
-Earlier plans placed visual classification and streaming before formal evaluation. This roadmap supersedes that sequence. Earlier development measurements remain in [PROGRESS.md](PROGRESS.md).
+Use the [issue register](KNOWN_ISSUES.md) to select work and the [benchmark history](BENCHMARKS.md) for comparisons. Develop changes on separate fixtures. Phase 4.2.5 should repeat the frozen protocol and report independent validation separately, since the team has already inspected WebPII failures.
 
 ## Design decisions
 

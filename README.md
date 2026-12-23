@@ -4,7 +4,7 @@
 
 StreamGuard AI previews a selected Windows application and hides sensitive text locally. It combines Windows Graphics Capture, RapidOCR, ONNX Runtime and OpenCV. No cloud OCR service or recording is required.
 
-**Phase 3 · Feature development frozen. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
+**Phase 4.2.1 · Pre-optimization baseline. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
 
 ## Run on Windows
 
@@ -50,12 +50,17 @@ Use [fictional settings](config/privacy.example.json) with `--config config/priv
 | `streamguard/timeline.py`, `tracking.py` | Bound delayed playback, match moving regions and check later scans for earlier partial entries. |
 | `benchmarks/` | Synthetic OCR checks, privacy and video replays, and shared resource sampling. The four root scripts keep existing commands working. |
 | `tests/` | Automated regression tests using fictional inputs. |
+| `evaluation/` | [Prepare WebPII](evaluation/README.md), [evaluate redaction](evaluation/ACCURACY.md) and [inspect failures](evaluation/FAILURES.md). |
 | `config/`, `docs/` | Public example configuration and detailed usage instructions. |
 
 ## Verify locally
 
+Install the [evaluation requirements](evaluation/requirements.txt) in the project environment for diagnostic tests and WebPII scripts. The test suites do not download WebPII.
+
 ```powershell
+.\.venv\Scripts\python.exe -m pip install -r evaluation/requirements.txt
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m unittest discover -s evaluation -v
 .\.venv\Scripts\python.exe evaluate_ocr.py
 .\.venv\Scripts\python.exe benchmark_ocr.py --device cpu
 .\.venv\Scripts\python.exe benchmark_privacy.py --mode strict --device cuda
@@ -64,6 +69,6 @@ Use [fictional settings](config/privacy.example.json) with `--config config/priv
 
 The replays use generated images. Their results do not establish live privacy accuracy. See [historical results and limitations](PROGRESS.md).
 
-## Roadmap
+## Project tracking
 
-Phase 3 organizes the repository. Phase 4 covers formal evaluation and benchmarking. Phase 5 covers portfolio documentation and demonstration. OBS integration and NSFW detection remain future scope. See the [project plan](PROJECT_PLAN.md).
+The [roadmap](PROJECT_PLAN.md) starts the next iteration with detection rules in Phase 4.2.2, followed by mask positioning, OCR performance and independent validation. See the [benchmark history](BENCHMARKS.md) for the pre-optimization reference, [known issues](KNOWN_ISSUES.md) for unresolved risks and [changelog](CHANGELOG.md) for completed milestones.

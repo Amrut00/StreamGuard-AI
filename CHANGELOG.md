@@ -1,0 +1,15 @@
+# StreamGuard AI changelog
+
+Milestones are listed in implementation order. Append new entries with the date, phase, user-visible change and a link to evidence. See [progress](PROGRESS.md) for detailed engineering notes.
+
+| Phase | Change | Checkpoint |
+| --- | --- | --- |
+| 0 | Set up the Python workspace and Git repository. | Initial setup |
+| 1 | Added selected-window capture, native and scaled previews, frame limits and benchmark mode. | `9488299` |
+| 2–2.4 | Added local OCR and redaction, CUDA support, delayed Strict and Smooth playback, polygon tracking and contextual detection. | `28fde8d` |
+| 2.4.1 and 3 | Separated multiple sensitive values on a line and organized the application, benchmarks and tests into packages. | `3513e87` |
+| 4.1–4.1.1 | Integrated WebPII and prepared a reproducible subset and deduplicated [full manifest](evaluation/README.md). | `4f0ed44` |
+| 4.2 | Added one-to-one matching, mask coverage metrics, timing and [accuracy reports](evaluation/ACCURACY.md). | `087abf8` |
+| 4.2.1 | Added [failure analysis](evaluation/FAILURES.md), foreground estimates and stage profiling. | `cc1fbc3` |
+
+The post-4.2.1 checkpoint establishes the [milestone workflow](AGENTS.md), [issue register](KNOWN_ISSUES.md) and [benchmark register](BENCHMARKS.md). No detection or performance changes are included.

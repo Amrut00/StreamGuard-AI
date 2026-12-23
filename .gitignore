@@ -45,6 +45,15 @@ results/
 reports/
 artifacts/
 datasets/
+*.parquet
+*.arrow
+*.jsonl
+*.part
+predictions.json
+manifest.json
+*ocr_output*.txt
+*ocr_raw*.txt
+visualizations/
 videos/
 frames/
 *.csv

@@ -7,7 +7,27 @@
 
 ## Current milestone
 
-Phase 3 is implemented locally. Feature development is frozen at Phase 2.4.1. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.1 failure analysis is complete. Feature development is frozen at Phase 2.4.1. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+
+The pre-optimization [checkpoint](CHANGELOG.md) includes dataset preparation (`4f0ed44`), scoring (`087abf8`) and diagnostics (`cc1fbc3`). All 70 project tests and six evaluation tests passed. The [benchmark register](BENCHMARKS.md) preserves the reference measurements. [Open issues](KNOWN_ISSUES.md) list the evidence and verification steps for upcoming work, starting with Phase 4.2.2.
+
+### Phase 4.2.1 — Detailed failure analysis
+
+Replayed 854 screenshots on CUDA with exact baseline polygons. All 782 misses and 619 unmatched predictions were reviewed by the diagnostic pipeline. Of the misses, 465 had full estimated foreground coverage. All 308 completely uncovered phones had exact high-confidence OCR but failed standalone matching. The 150 masks on ordinary wording were concentrated around parenthesized links and payment brands. Recognition consumed 65.5% of diagnostic scan time. See [measurements and limitations](evaluation/FAILURES.md). Production code and baseline outputs remain unchanged.
+
+### Phase 4.2 — Formal WebPII detection and redaction evaluation
+
+Both CUDA sessions processed all 1,646 eligible images without failures. At IoU 0.50, micro precision was 64.87%, recall 59.38% and F1 62.00%. Of 1,925 annotated boxes, 865 reached 95% coverage and 252 had none. The 52 reviewed negatives came from just three Amazon layouts. See [results, limitations and reproduction](evaluation/ACCURACY.md). All 58 application regressions and 12 metric tests passed. No application changes or training.
+
+### Phase 4.1.1 — Full WebPII test split
+
+Processed the existing 4,481 test rows offline. Removing 372 repeats left 4,109 unique images. Ten duplicate groups differed only in stored values on ignored pages. The separate full manifest includes 1,594 positives and 52 reviewed negatives with 1,427 phone, 423 email and 75 card boxes. The other 2,463 unique images are ignore-only. Visual inspection identified 127 truncated fields beyond the dataset flags. Generated 15 examples and preserved the original 500-row manifest. See [reproduction and limitations](evaluation/README.md). No detector scoring or training.
+
+### Phase 4.1 — Public dataset integration
+
+- [WebPII preparation and attribution](evaluation/README.md) documents the pinned test split, separate evaluation dependencies and reproduction commands. Both test shards passed checksum verification. No train data or model weights were downloaded.
+- Seed 42 selected 500 rows with 483 distinct images. The subset contains 165 phone, 38 email and 26 card number target boxes. There are eight negative candidates, six distinct. Unsupported PII and uncertain fields are excluded. Counts describe annotations, not detector performance.
+- Checked all ten labelled examples and the six distinct negative thumbnails. Repeated preparation produced identical hashes for all 12 output files. All 58 application tests passed. No model scoring, training or application changes.
 
 ### Phase 3 — Code cleanup and repository organization
 
