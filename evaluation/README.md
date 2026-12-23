@@ -4,7 +4,7 @@ The [benchmark register](../BENCHMARKS.md) identifies the frozen manifest and ev
 
 See [Phase 4.2.1 failure analysis](FAILURES.md) for the diagnostic replay, estimated foreground coverage, causes and limitations.
 
-See [Phase 4.2 detection and redaction evaluation](ACCURACY.md) for the scoring protocol, reproduction commands and local results. Dataset preparation is separate from inference.
+See [Phase 4.2 detection and redaction evaluation](ACCURACY.md) for the scoring protocol, reproduction commands and local results. Use the named-run instructions there for Phase 4.2.2 onward. The original test manifest now serves as a development set for these rules. Reserve independent validation for new, unseen examples. Dataset preparation is separate from inference.
 
 ## Phase 4.1.1 · Full local test manifest
 

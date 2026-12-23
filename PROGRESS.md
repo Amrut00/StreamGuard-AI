@@ -7,13 +7,17 @@
 
 ## Current milestone
 
-Phase 4.2.2 builds on `f78c3c2`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.2 is complete against `f78c3c2`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
 
 ### Phase 4.2.2 — Contextual phone fields and partial numbers
 
 The matcher checks the nearest aligned labels above and to the left of numeric boxes. An order ID starting with 9 in a neighbouring field exposed a conflict with standalone Indian mobile matching during development. The competing field now suppresses that ambiguous match. Partial phone and card expressions require a digit. OCR settings, padding, thresholds and playback logic are unchanged.
 
 Eight new [form tests](tests/test_phone_fields.py) cover geometry, competing fields, international formats, first digits, edits, punctuation, negative controls and category settings. All 78 application tests and the original six evaluation tests passed. See the [context rules](docs/USAGE.md).
+
+The final [comparison](BENCHMARKS.md) ran all 1,646 images on CUDA after the rules were finalized in `fdd7301`. An earlier exploratory pass stopped before completion when a competing-ID test exposed a gap. Only the complete restart contributes results. The [paired diagnostic](evaluation/compare_phones.py) checks each target against archived estimates. The seventh evaluation test verifies that foreground recovery can occur without localization success. All 85 tests passed.
+
+Estimated foreground coverage improved, while primary localization F1 and scan latency regressed. D1 retains five missed phones. D2 passed the reviewed cases. Independent validation is pending. The original reports remain unchanged.
 
 ### Pre-optimization checkpoint
 

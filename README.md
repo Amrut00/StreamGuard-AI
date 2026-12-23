@@ -4,7 +4,7 @@
 
 StreamGuard AI previews a selected Windows application and hides sensitive text locally. It combines Windows Graphics Capture, RapidOCR, ONNX Runtime and OpenCV. No cloud OCR service or recording is required.
 
-**Phase 4.2.1 · Pre-optimization baseline. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
+**Phase 4.2.2 · Contextual phone detection. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
 
 ## Run on Windows
 
@@ -71,4 +71,6 @@ The replays use generated images. Their results do not establish live privacy ac
 
 ## Project tracking
 
-The [roadmap](PROJECT_PLAN.md) starts the next iteration with detection rules in Phase 4.2.2, followed by mask positioning, OCR performance and independent validation. See the [benchmark history](BENCHMARKS.md) for the pre-optimization reference, [known issues](KNOWN_ISSUES.md) for unresolved risks and [changelog](CHANGELOG.md) for completed milestones.
+Phone fields can use labels above or beside the value. Partial phone and card matches require a digit. The [WebPII development comparison](BENCHMARKS.md) found full estimated foreground coverage for 303 of 308 previously uncovered phone values. Localization F1 at IoU 0.50 fell from 62.00% to 59.53%. These pages informed the rules, so independent validation remains pending.
+
+The [roadmap](PROJECT_PLAN.md) continues with mask positioning and remaining detection issues. See [known issues](KNOWN_ISSUES.md) for unresolved risks and the [changelog](CHANGELOG.md) for completed milestones.

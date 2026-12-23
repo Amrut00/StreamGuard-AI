@@ -15,8 +15,8 @@ Build a local Windows preview and learn practical computer vision engineering th
 | Phase 4.1–4.1.1 | [WebPII preparation and refinement](evaluation/README.md) | Complete |
 | Phase 4.2 | [Formal detection and redaction evaluation](evaluation/ACCURACY.md) | Baseline recorded |
 | Phase 4.2.1 | [Detailed failure analysis](evaluation/FAILURES.md) | Baseline recorded |
-| Phase 4.2.2 | Detection rule improvements | Next |
-| Phase 4.2.3 | Mask positioning and remaining detection issues | Planned |
+| Phase 4.2.2 | Contextual phone detection and false positive reduction | [Development comparison complete](BENCHMARKS.md) |
+| Phase 4.2.3 | Mask positioning and remaining detection issues | Next |
 | Phase 4.2.4 | OCR performance optimization | Planned |
 | Phase 4.2.5 | Re-evaluation and independent validation | Planned |
 | Phase 4.3 | Video and temporal evaluation | Planned |

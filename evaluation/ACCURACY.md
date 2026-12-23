@@ -30,7 +30,7 @@ The run took 972.24 seconds including 2.61 seconds of initialization, a 950.40-s
 
 ## Reproduce from the repository root
 
-This is the [pre-optimization reference](../BENCHMARKS.md). The commands below write fixed filenames. Use a separate checkout with the same verified local data for a new run, or preserve the entire previous output directory first. Re-running inference changes timing data and the predictions file digest even if all polygons match.
+The measurements above are the [pre-optimization reference](../BENCHMARKS.md) at `f78c3c2`. To reproduce that code use a separate checkout at that revision with the verified local data and empty output directories. Its original commands use fixed filenames. Re-running inference changes timing data and the predictions file digest even if all polygons match.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests
@@ -38,7 +38,22 @@ This is the [pre-optimization reference](../BENCHMARKS.md). The commands below w
 .\.venv\Scripts\python.exe evaluation/report_webpii.py
 ```
 
-Use the report command alone to rescore saved predictions. Timings vary with system load. The inference run checks shard hashes and each selected image's decoded pixels. A manifest or image integrity error stops the run. A model or processing exception records only the exception type and row, with failures excluded from score denominators. The report requires one result per manifest row in order. It reports failed rows separately.
+Timings vary with system load. The inference run checks shard hashes and each selected image's decoded pixels. A manifest or image integrity error stops the run. A model or processing exception records only the exception type and row, with failures excluded from score denominators. The report requires one result per manifest row in order. It reports failed rows separately.
+
+### Matched runs from Phase 4.2.2
+
+The [matched results](../BENCHMARKS.md) retain the original denominators. Primary recall remained 59.38% while F1 fell to 59.53%. See the [paired analysis](FAILURES.md) for the difference between localizing a form control and protecting its visible text.
+
+Use a fresh directory name for each run. The commands below use the current production rules and the original scorer. The first two commands require the verified manifest and shards. The last also needs the exact Phase 4.2 predictions and Phase 4.2.1 geometry in their original local directories.
+
+```powershell
+$run = "webpii-4.2.2-repeat"
+.\.venv\Scripts\python.exe evaluation/run_webpii.py --run $run
+.\.venv\Scripts\python.exe evaluation/report_webpii.py --run $run
+.\.venv\Scripts\python.exe evaluation/compare_phones.py --run $run
+```
+
+To rescore without scanning, copy only the saved `predictions.json` to a new directory under `outputs/` and use its name with the report command. Inference refuses to replace predictions and reporting refuses to replace a completed summary. The comparison prints aggregate JSON and leaves both runs intact. See [failure diagnostics](FAILURES.md) for the recovery criteria.
 
 ### Local files
 

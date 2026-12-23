@@ -4,6 +4,7 @@ import unittest
 
 import numpy as np
 
+from compare_phones import compare_targets
 from failure_analysis import cause, fp_cause, describe
 from inspect_masks import estimate, measure
 
@@ -25,6 +26,20 @@ class FailureTests(unittest.TestCase):
         ink, bounds = estimate(self.image, self.obj)
         self.assertEqual(ink.sum(), 330)
         self.assertEqual(bounds, [10, 10, 67, 21])
+
+    def test_recovery_is_distinct_from_localization(self):
+        bare = self.page([])["targets"]
+        protected = self.page([self.field])["targets"]
+        gain = compare_targets(bare, protected)
+        self.assertEqual(gain["phones_recovered"], 1)
+        self.assertEqual(gain["phones_new_iou_hits"], 0)
+        loss = compare_targets(protected, bare)
+        self.assertEqual(loss["lost_full_protection"], 1)
+        self.assertEqual(loss["reduced_foreground"], 1)
+        partial = [dict(protected[0], covered=1)]
+        self.assertEqual(compare_targets(bare, partial)["phones_recovered"], 0)
+        with self.assertRaises(ValueError):
+            compare_targets(bare, [dict(protected[0], pixels=1)])
 
     def test_whitespace_is_not_exposure(self):
         page = self.page([self.field])

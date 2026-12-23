@@ -7,7 +7,7 @@ from time import perf_counter
 import cv2
 import numpy as np
 
-from run_webpii import DIGEST, OUT, PADDING, manifest
+from run_webpii import DIGEST, OUT, PADDING, manifest, run_directory
 from prepare_webpii import load_test, selected_images
 from streamguard.geometry import Quad
 from streamguard.privacy import censor
@@ -183,6 +183,10 @@ def report(s):
 
 
 def main():
+    global OUT
+    OUT = run_directory()
+    if (OUT / "summary.json").exists():
+        raise FileExistsError("Rescore a copy of predictions.json under a fresh --run name")
     start = perf_counter()
     rows = manifest()
     run = json.loads((OUT / "predictions.json").read_text(encoding="utf8"))
@@ -211,7 +215,7 @@ def main():
     stats["total_s"] = stats["inference_run_s"] + stats["scoring_s"]
     report(stats)
     (OUT / "summary.json").write_text(json.dumps(stats, indent=2, allow_nan=False), encoding="utf8")
-    print("Report saved to outputs/webpii-4.2/report.md")
+    print(f"Report saved to outputs/{OUT.name}/report.md")
 
 
 if __name__ == "__main__":

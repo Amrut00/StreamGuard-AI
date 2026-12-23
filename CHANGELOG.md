@@ -17,3 +17,5 @@ The post-4.2.1 checkpoint establishes the [milestone workflow](AGENTS.md), [issu
 ## 2026-12-23 · Phase 4.2.2
 
 Added [aligned phone field detection](docs/USAGE.md) and competing identifier checks. Partial phone and card entries now require at least one recognized digit. Added [fictional form regressions](tests/test_phone_fields.py).
+
+Added [named evaluation runs](evaluation/ACCURACY.md) and [paired foreground checks](evaluation/FAILURES.md). The [matched comparison](BENCHMARKS.md) records the gains in estimated protection and regressions in localization F1 and latency for `fdd7301` versus `f78c3c2`.

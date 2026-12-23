@@ -1,5 +1,6 @@
 """Run independent local production scans. Persist geometry and timing only."""
 
+import argparse
 import hashlib
 import json
 from pathlib import Path
@@ -29,11 +30,24 @@ def manifest():
     return {r["row"]: r for r in json.loads(data)}
 
 
+def run_directory():
+    """Keep the historic audit pinned to OUT even when running a new comparison."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--run", default=OUT.name, help="Local webpii- output directory name")
+    name = parser.parse_args().run
+    if not name.startswith("webpii-") or Path(name).name != name:
+        parser.error("Expected a webpii- run directory name")
+    return OUT.parent / name
+
+
 def main():
+    destination = run_directory()
     start = perf_counter()
+    if (destination / "predictions.json").exists():
+        raise FileExistsError("Choose a fresh --run name to preserve existing results")
     rows = manifest()
     _, shards = load_test()
-    OUT.mkdir(parents=True, exist_ok=True)
+    destination.mkdir(parents=True, exist_ok=True)
     init = perf_counter()
     model = engine()
     init_seconds = perf_counter() - init
@@ -67,7 +81,7 @@ def main():
     end = perf_counter()
     data = dict(manifest=DIGEST, providers=providers, init_s=init_seconds,
                 scan_pass_s=end - begin, inference_run_s=end - start, results=results)
-    (OUT / "predictions.json").write_text(json.dumps(data, allow_nan=False), encoding="utf8")
+    (destination / "predictions.json").write_text(json.dumps(data, allow_nan=False), encoding="utf8")
 
 
 if __name__ == "__main__":
