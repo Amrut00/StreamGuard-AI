@@ -13,3 +13,7 @@ Milestones are listed in implementation order. Append new entries with the date,
 | 4.2.1 | Added [failure analysis](evaluation/FAILURES.md), foreground estimates and stage profiling. | `cc1fbc3` |
 
 The post-4.2.1 checkpoint establishes the [milestone workflow](AGENTS.md), [issue register](KNOWN_ISSUES.md) and [benchmark register](BENCHMARKS.md). No detection or performance changes are included.
+
+## 2026-12-23 · Phase 4.2.2
+
+Added [aligned phone field detection](docs/USAGE.md) and competing identifier checks. Partial phone and card entries now require at least one recognized digit. Added [fictional form regressions](tests/test_phone_fields.py).

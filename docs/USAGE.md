@@ -29,6 +29,10 @@ The matcher joins nearby boxes on a line and handles common separators and some 
 
 ### Context and editing
 
+Phase 4.2.2 also checks numeric OCR boxes against the nearest aligned label on the left or above. Try `Phone number` on one line and `2025550147` just below it, then repeat with `Order ID`. A phone field can qualify from the first recognized digit. A plus sign, parenthesis or help link alone does not qualify as a partial number. The separate first-stroke check beside an isolated label can still hide unrecognized marks.
+
+The smaller text height sets the distance scale. The gap can be up to four heights to the left or 1.5 heights above, with left edges within 1.25 heights for stacked fields. Immediate row labels take priority. Competing identifiers and statistics suppress ambiguous domestic matches. Complete international patterns remain independent. Either phone category enables contextual fields, as the label alone does not identify a country. Disable both to turn off phone matching. Missing labels, unusual spacing, fragmented values and competing headings can still lead to incorrect decisions.
+
 Phase 2.4.1 masks separate values even when OCR returns one box for a whole sentence. Each match has its own start and end character. A doubtful boundary expands to nearby reliable characters. Missing or inconsistent character positions can still require covering the whole box. Padding can cover adjacent punctuation or touch a label.
 
 The new `userid` category covers explicitly labelled usernames such as `UserID: demo_user123` and `User ID = demo.user`. Add it to existing category lists or omit the list to enable all categories.

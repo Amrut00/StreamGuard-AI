@@ -29,11 +29,19 @@ FIELD = re.compile(
     r"is\b\s*|[:=]\s*|[-–]\s+|(?:me\s+)?(?:on|at)\s+|(?=[+(\d]))", re.I)
 HUD = (
     r"(?:score|xp|level|coins?|damage|health|fps|ping|resolution|views?|"
-    r"subscribers?|price|total|usd|inr|eur|timestamp)"
+    r"subscribers?|price|total|usd|inr|eur|timestamp|statistics?|stats?|"
+    r"(?:order|transaction|tracking|invoice|reference|shipment)(?:\s*(?:id|number|no\.?))?)"
 )
-BEFORE = re.compile(rf"(?:\b{HUD}\b\s*[:=+-]?|[$₹€£])\s*$", re.I)
+BEFORE = re.compile(rf"(?:\b{HUD}\b\.?\s*[:=#-]?\s*\+?|[$₹€£])\s*$", re.I)
 AFTER = re.compile(rf"^\s*(?:%|{HUD}\b|[$₹€£])", re.I)
 LABEL = re.compile(r"(e[ -]?mail|phone|ph|contact|whatsapp|mobile|call)", re.I)
+PHONE_LABEL = re.compile(
+    r"(?:your|my|primary|home|work|business|personal|alternate|billing|contact|edit|new)?\s*"
+    r"(?:(?:mobile|cell|contact|daytime|evening)\s*)?"
+    r"(?:phone|mobile|cell|tel(?:ephone)?|ph|contact|whats\s*app|mob)\.?"
+    r"\s*(?:number|no\.?|num|#)?[\s*:=.-]*(?:\([^()\d]*\))?[\s*:=.-]*", re.I)
+DATE_OR_TIME = re.compile(
+    r"(?:\d{1,2}:\d{2}|\d{4}[-./]\d{2}[-./]\d{2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})\b")
 
 
 def evidence(text, start, end, *, field=False, pattern=False, nearby=False):
@@ -81,7 +89,7 @@ def luhn(number: str) -> bool:
     return total % 10 == 0
 
 
-def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
+def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=(), non_phone=()):
     """Yield candidate character ranges with an exclusive end, before overlap merging."""
     if "keywords" in categories:
         for word in words:
@@ -121,10 +129,13 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
             partial = re.match(r"[a-zA-Z0-9]+", value)
         elif label in ("phone", "card"):
             partial = re.match(r"[+(\d][\d ().-]*", value)
+            if not partial or not re.search(r"\d", partial.group()):
+                continue
         else:
             continue
         if partial:
-            start, end = match.end(), match.end() + len(partial.group().rstrip(" ."))
+            suffix = " .(" if label in ("phone", "card") else " ."
+            start, end = match.end(), match.end() + len(partial.group().rstrip(suffix))
             if end == start:
                 continue
             # Avoid treating "email is useful for ..." as an address field.
@@ -132,7 +143,8 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
                     not match.group().lower().startswith("my ") and not re.search(r"[:=]", match.group()) and
                     re.match(r"\s+[a-zA-Z]", value[partial.end():])):
                 continue
-            if label == "phone" and re.match(r"\d{1,2}:\d{2}\b|\d{4}-\d{2}-\d{2}\b", value):
+            if label == "phone" and (DATE_OR_TIME.match(value) or
+                                     re.match(r"\d{1,3}(?:,\d{3})+\b", value)):
                 continue
             if evidence(text, start, end, field=True, nearby=start in boundaries) >= threshold:
                 yield start, end
@@ -156,6 +168,8 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
         elif "india" in categories and re.fullmatch(r"91[6-9]\d{9}", digits):
             yield match.span()
         elif "india" in categories and re.fullmatch(r"0?[6-9]\d{9,10}", digits):
+            if match.end() - len(match.group().lstrip()) in non_phone:
+                continue
             if evidence(text, *match.span(), pattern=True, nearby=match.start() in boundaries) >= threshold:
                 yield match.span()
         elif "card" in categories and 13 <= len(digits) <= 19 and luhn(digits):
@@ -216,6 +230,39 @@ class Edits:
         self.previous = current[:64]
 
 
+def phone_context(box, rows):
+    """Return phone, competing or unknown for the nearest aligned labels."""
+    x, y, _, bottom = box
+    height = bottom - y
+    nearest = {}
+    for other, label in rows:
+        left, top, right, base = other
+        scale = min(height, base - top)
+        if scale <= 0:
+            continue
+        # Short gaps measured in text heights tolerate input padding and UI scale.
+        if 0 <= y - base <= 1.5 * scale and abs(x - left) <= 1.25 * scale:
+            direction, distance = "above", y - base + abs(x - left)
+        elif 0 <= x - right <= 4 * scale and abs(y + bottom - top - base) <= scale:
+            direction, distance = "left", x - right
+        else:
+            continue
+        if direction not in nearest or distance < nearest[direction][0]:
+            nearest[direction] = distance, label.strip()
+    # The immediate row label takes priority over a heading above it.
+    for direction in ("left", "above"):
+        if direction not in nearest:
+            continue
+        label = nearest[direction][1]
+        if BEFORE.search(label):
+            return "competing"
+        # OCR can fuse a qualifier, a multi-word label and a suffix into one word.
+        if PHONE_LABEL.fullmatch(label) or re.fullmatch(
+                r"[a-z]*(?:mobile|cell|phone|telephone)number[a-z]*[:=]", label, re.I):
+            return "phone"
+    return "unknown"
+
+
 def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
            threshold=4, edits=None):
     """Join adjacent same-line boxes and mask only boxes overlapping a match."""
@@ -273,7 +320,22 @@ def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
                 found.add(patch)
         matches = []
         boundaries = {left for left, _, _ in offsets[1:]}
-        candidates = list(spans(text, words, categories, threshold, boundaries))
+        candidates = []
+        non_phone = set()
+        # Keep the original value polygon. A nearby label is evidence only.
+        if categories & {"india", "international"}:
+            for left, right, box in offsets:
+                value = text[left:right]
+                if not re.fullmatch(r"\+?[\d ().-]+", value) or not re.search(r"\d", value):
+                    continue
+                context = phone_context(box, rows)
+                if context == "competing":
+                    non_phone.add(left)
+                elif (context == "phone" and not DATE_OR_TIME.match(value)
+                      and not BEFORE.search(text[:left]) and not AFTER.match(text[right:])
+                      and evidence(text, left, right, field=True, nearby=True) >= threshold):
+                    candidates.append((left, right))
+        candidates.extend(spans(text, words, categories, threshold, boundaries, non_phone))
         # Retry isolated boxes when joining adjacent numbers broke a pattern.
         # Keep the local offsets instead of promoting a hit to the entire box.
         if len(offsets) > 1:
@@ -281,7 +343,8 @@ def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
                 if (not any(left < end and right > start for start, end in candidates)
                         and not BEFORE.search(text[:left]) and not AFTER.match(text[right:])):
                     candidates.extend((left + a, left + b) for a, b in
-                                      spans(text[left:right], words, categories, threshold))
+                                      spans(text[left:right], words, categories, threshold,
+                                            non_phone={0} if left in non_phone else ()))
         for start, end in sorted(candidates):
             if matches and start < matches[-1][1]:
                 matches[-1] = matches[-1][0], max(end, matches[-1][1])

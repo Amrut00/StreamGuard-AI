@@ -7,7 +7,15 @@
 
 ## Current milestone
 
-Phase 4.2.1 failure analysis is complete. Feature development is frozen at Phase 2.4.1. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.2 builds on `f78c3c2`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+
+### Phase 4.2.2 — Contextual phone fields and partial numbers
+
+The matcher checks the nearest aligned labels above and to the left of numeric boxes. An order ID starting with 9 in a neighbouring field exposed a conflict with standalone Indian mobile matching during development. The competing field now suppresses that ambiguous match. Partial phone and card expressions require a digit. OCR settings, padding, thresholds and playback logic are unchanged.
+
+Eight new [form tests](tests/test_phone_fields.py) cover geometry, competing fields, international formats, first digits, edits, punctuation, negative controls and category settings. All 78 application tests and the original six evaluation tests passed. See the [context rules](docs/USAGE.md).
+
+### Pre-optimization checkpoint
 
 The pre-optimization [checkpoint](CHANGELOG.md) includes dataset preparation (`4f0ed44`), scoring (`087abf8`) and diagnostics (`cc1fbc3`). All 70 project tests and six evaluation tests passed. The [benchmark register](BENCHMARKS.md) preserves the reference measurements. [Open issues](KNOWN_ISSUES.md) list the evidence and verification steps for upcoming work, starting with Phase 4.2.2.
 
