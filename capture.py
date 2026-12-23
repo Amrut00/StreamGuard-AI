@@ -10,7 +10,7 @@ import numpy as np
 from windows_capture import WindowsCapture
 
 WIDTH, HEIGHT = 1280, 720
-TITLE = "StreamGuard AI - UNCENSORED development preview"
+TITLE = "StreamGuard AI - EXPERIMENTAL - UNSAFE FOR LIVE BROADCAST"
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
 
@@ -97,6 +97,7 @@ class WindowCapture:
             with self.lock:
                 self.count += 1
                 self.latest = self.previous, elapsed_ms
+                self.timestamp = start
                 self.ready.set()
         except Exception:
             self.error = "Could not process a capture frame. Restore the window and retry."
@@ -109,5 +110,7 @@ class WindowCapture:
     def take(self):
         with self.lock:
             result, self.latest = self.latest, None
+            if result is not None:
+                self.taken_at = self.timestamp
             self.ready.clear()
             return result

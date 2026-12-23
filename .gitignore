@@ -12,6 +12,8 @@ __pycache__/
 !.env.example
 credentials*.json
 secrets/
+privacy*.json
+*.local.json
 *.pem
 *.key
 
@@ -34,6 +36,10 @@ outputs/
 
 # Downloaded model weights
 weights/
+models/
+*.pdparams
+*.pdiparams
+*.pdmodel
 *.pt
 *.pth
 *.onnx
