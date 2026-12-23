@@ -4,7 +4,13 @@ from collections import OrderedDict
 from time import perf_counter
 
 
+MAX_CACHE_BYTES = 8 * 1024 * 1024
+MAX_CACHE_ENTRIES = 256
+
+
 class CachedRecognizer:
+    """Recognize identical crops once, then restore their original batch order."""
+
     def __init__(self, recognizer):
         self.base = recognizer
         self.session = recognizer.session
@@ -18,21 +24,20 @@ class CachedRecognizer:
         start = perf_counter()
         images = args.img
         keys, missing, values = [], [], []
-        limit = 8 * 1024 * 1024
-        duplicate = {}
-        first = {}
+        duplicate_indices = {}
+        first_index = {}
         for index, image in enumerate(images):
             key = None
-            if image.nbytes <= limit:
+            if image.nbytes <= MAX_CACHE_BYTES:
                 key = (image.shape, image.dtype.str, args.return_word_box, image.tobytes())
             keys.append(key)
             values.append(self.cache.get(key))
             if values[-1] is not None:
                 self.cache.move_to_end(key)
-            elif key is not None and key in first:
-                duplicate[index] = first[key]
+            elif key is not None and key in first_index:
+                duplicate_indices[index] = first_index[key]
             else:
-                first[key] = index
+                first_index[key] = index
                 missing.append(index)
         self.hits = len(images) - len(missing)
         if missing:
@@ -44,10 +49,10 @@ class CachedRecognizer:
                 if key is not None:
                     self.cache[key] = values[i]
                     self.used += len(key[3])
-                    while self.used > limit or len(self.cache) > 256:
+                    while self.used > MAX_CACHE_BYTES or len(self.cache) > MAX_CACHE_ENTRIES:
                         old, _ = self.cache.popitem(last=False)
                         self.used -= len(old[3])
-        for i, original in duplicate.items():
+        for i, original in duplicate_indices.items():
             values[i] = values[original]
         texts, scores, words = zip(*values)
         # RapidOCR 3.6 reads WordInfo and replaces the output tuple with new

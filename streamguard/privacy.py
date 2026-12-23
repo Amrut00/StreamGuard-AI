@@ -9,17 +9,28 @@ from pathlib import Path
 import cv2
 import numpy as np
 
-from geometry import Quad
+from streamguard.geometry import Quad
 
-CATEGORIES = {"email", "india", "international", "card", "pan", "keywords"}
-EMAIL = re.compile(r"[\w-]+(?:\s*[.+]\s*[\w-]+)*\s*@\s*[\w-]+(?:\s*\.\s*[\w-]+)*\s*\.\s*[a-z]{2,24}\b", re.I)
+CATEGORIES = {"email", "india", "international", "card", "pan", "keywords", "userid"}
+EMAIL = re.compile(
+    r"[\w-]+(?:(?:\s*\+\s*|\s+\.\s*|\.)[\w-]+)*\s*@\s*"
+    r"[\w-]+(?:\s*\.\s*[\w-]+)*\s*\.\s*[a-z]{2,24}\b",
+    re.I,
+)
+USER_ID = re.compile(r"\buser[\s_-]*[i1l]d\s*[:=]\s*([\w.-]+)", re.I)
+# OCR may omit the space after a sentence period. Keep offsets unchanged.
+FIELD_BREAK = re.compile(r"\.(?=\s*(?:user[\s_-]*[i1l]d|phone|mobile|contact|e?mail|card|pan)\s*[:=])", re.I)
 PAN = re.compile(r"(?<!\w)[A-Z]{5}[ -]*[0-9OI]{4}[ -]*[A-Z](?!\w)", re.I)
 NUMBER = re.compile(r"(?<!\w)\+?\s*\(?[0-9OI](?:[ ().-]*[0-9OI]){7,18}(?!\w)", re.I)
 FIELD = re.compile(
-    r"\b(?:my\s+)?((?:e[\s-]?)?mail|whats\s*app|call|contact|phone|mobile|cell(?:phone)?|telephone|tel|mob|ph|card|pan)\b"
+    r"\b(?:my\s+)?((?:e[\s-]?)?mail|whats\s*app|call|contact|phone|mobile|"
+    r"cell(?:phone)?|telephone|tel|mob|ph|card|pan)\b"
     r"\.?\s*(?:(?:(?:address|id|number|no|num)\b\.?|#)\s*(?:is\b\s*|[:=–-]\s*)?|"
     r"is\b\s*|[:=]\s*|[-–]\s+|(?:me\s+)?(?:on|at)\s+|(?=[+(\d]))", re.I)
-HUD = r"(?:score|xp|level|coins?|damage|health|fps|ping|resolution|views?|subscribers?|price|total|usd|inr|eur|timestamp)"
+HUD = (
+    r"(?:score|xp|level|coins?|damage|health|fps|ping|resolution|views?|"
+    r"subscribers?|price|total|usd|inr|eur|timestamp)"
+)
 BEFORE = re.compile(rf"(?:\b{HUD}\b\s*[:=+-]?|[$₹€£])\s*$", re.I)
 AFTER = re.compile(rf"^\s*(?:%|{HUD}\b|[$₹€£])", re.I)
 LABEL = re.compile(r"(e[ -]?mail|phone|ph|contact|whatsapp|mobile|call)", re.I)
@@ -41,7 +52,8 @@ def field_kind(label, categories):
     return "phone" if categories & {"international", "india"} else None
 
 
-def settings(path):
+def settings(path: str | Path | None) -> tuple[list[str], list[list[float]], set[str]]:
+    """Validate private keywords, normalized regions and enabled categories."""
     data = json.loads(Path(path).read_text(encoding="utf-8-sig")) if path else {}
     if not isinstance(data, dict) or data.keys() - {"keywords", "regions", "categories"}:
         raise ValueError
@@ -60,7 +72,8 @@ def settings(path):
     return words, regions, set(categories)
 
 
-def luhn(number):
+def luhn(number: str) -> bool:
+    """Check a digit string using the Luhn checksum for payment cards."""
     total = 0
     for index, digit in enumerate(reversed(number)):
         value = int(digit) * (2 if index % 2 else 1)
@@ -69,12 +82,29 @@ def luhn(number):
 
 
 def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
+    """Yield candidate character ranges with an exclusive end, before overlap merging."""
+    if "keywords" in categories:
+        for word in words:
+            pattern = r"\s+".join(map(re.escape, word.split()))
+            for match in re.finditer(r"(?<!\w)" + pattern + r"(?!\w)", text, re.I):
+                yield match.span()
+    text = FIELD_BREAK.sub("|", text)
+    # A period after a complete address can introduce an ordinary sentence.
+    # Still allow OCR spaces around dots inside a domain.
+    text = re.sub(r"(@[\w.-]+\.[a-zA-Z]{2,24})\.(?=\s+\w+(?:\s|@|$))", r"\1|", text)
+    if "india" in categories and threshold <= 4:
+        text = re.sub(r"(\d{10,12})[. ](?=\s*[6-9]\d{9}\b)", r"\1|", text)
+    if "userid" in categories:
+        for match in USER_ID.finditer(text):
+            value = match.group(1).rstrip(".")
+            if value:
+                yield match.start(1), match.start(1) + len(value)
     # An @ after a plausible local part or a dialling prefix gives evidence
     # before a complete domain or subscriber number is available.
     if "email" in categories:
         for match in re.finditer(r"(?<![\w.+-])[\w+-]+(?:\.[\w+-]+)*@[\w.-]*", text):
             if match.group().split("@")[1].strip().lower() != "localhost":
-                yield match.span()
+                yield match.start(), match.start() + len(match.group().rstrip("."))
     if "international" in categories or "india" in categories:
         for match in re.finditer(r"(?<!\w)\+[1-9](?:[ ()-]*\d){3,14}(?!\d)", text):
             if ("international" in categories or match.group().startswith("+91")) and (
@@ -94,10 +124,12 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
         else:
             continue
         if partial:
-            start, end = match.end(), match.end() + len(partial.group().rstrip())
+            start, end = match.end(), match.end() + len(partial.group().rstrip(" ."))
+            if end == start:
+                continue
             # Avoid treating "email is useful for ..." as an address field.
             if (label == "email" and text[start:end].isalpha() and
-                    not match.group().lower().startswith("my ") and
+                    not match.group().lower().startswith("my ") and not re.search(r"[:=]", match.group()) and
                     re.match(r"\s+[a-zA-Z]", value[partial.end():])):
                 continue
             if label == "phone" and re.match(r"\d{1,2}:\d{2}\b|\d{4}-\d{2}-\d{2}\b", value):
@@ -107,11 +139,6 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=()):
     for name, pattern in (("email", EMAIL), ("pan", PAN)):
         if name in categories:
             for match in pattern.finditer(text):
-                yield match.span()
-    if "keywords" in categories:
-        for word in words:
-            pattern = r"\s+".join(map(re.escape, word.split()))
-            for match in re.finditer(r"(?<!\w)" + pattern + r"(?!\w)", text, re.I):
                 yield match.span()
     for match in NUMBER.finditer(text):
         raw = match.group().strip().upper()
@@ -147,21 +174,21 @@ def early_ink(image, box):
     """Detect one or two unrecognized glyphs beside a standalone form label."""
     x, y, right, bottom = box
     h = bottom - y
-    if h < 10 or not isinstance(box, Quad) or abs(box.points[0][1]-box.points[1][1]) > h*.15:
+    if h < 10 or not isinstance(box, Quad) or abs(box.points[0][1] - box.points[1][1]) > h * 0.15:
         return None
-    x = right + max(2, h//6)
-    y = max(0, y-h//4)
-    strip = image[y:bottom+h//4, x:x+5*h]
+    x = right + max(2, h // 6)
+    y = max(0, y - h // 4)
+    strip = image[y:bottom + h // 4, x:x + 5 * h]
     if strip.shape[1] < h:
         return None
     gray = cv2.cvtColor(strip, cv2.COLOR_BGRA2GRAY)
     background = np.median(gray)
     ink = (np.abs(gray.astype(np.int16) - int(background)) > 55).astype(np.uint8)
     left, top, width, height = cv2.boundingRect(ink)
-    if height < h*.28 or width > 2.4*h or left > 3.5*h or ink.mean() > .25:
+    if height < h * 0.28 or width > 2.4 * h or left > 3.5 * h or ink.mean() > 0.25:
         return None
-    a, b = x+left, y+top
-    return Quad(((a,b), (a+width,b), (a+width,b+height), (a,b+height)))
+    a, b = x + left, y + top
+    return Quad(((a, b), (a + width, b), (a + width, b + height), (a, b + height)))
 
 
 class Edits:
@@ -181,8 +208,8 @@ class Edits:
             x, y, _, b = box
             # Match insertion, substitution or deletion anywhere within the field.
             variants = {hash(digits)}
-            variants.update(hash(digits[:i]+digits[i+1:]) for i in range(len(digits)))
-            if box in found or any(abs(x-px) <= b-y and abs(y-py) < (b-y)/2
+            variants.update(hash(digits[:i] + digits[i + 1:]) for i in range(len(digits)))
+            if box in found or any(abs(x - px) <= b - y and abs(y - py) < (b - y) / 2
                                    and not variants.isdisjoint(old) for px, py, old in self.previous):
                 found.add(box)
                 current.append((x, y, variants))
@@ -202,12 +229,16 @@ def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
             _, top, _, base = prior
             if isinstance(prior, Quad) and isinstance(box, Quad):
                 a, b, c, d = prior.points
-                dx, dy = b[0]-a[0], b[1]-a[1]
+                dx, dy = b[0] - a[0], b[1] - a[1]
                 length = max(1, math.hypot(dx, dy))
-                distance = abs(dx*(center-(top+base)/2) - dy*((x+right)/2-(a[0]+c[0])/2))/length
-                aligned = distance <= .5*math.dist(a, d)
+                # Measure across the tilted text line instead of along the screen's y-axis.
+                distance = abs(
+                    dx * (center - (top + base) / 2)
+                    - dy * ((x + right) / 2 - (a[0] + c[0]) / 2)
+                ) / length
+                aligned = distance <= 0.5 * math.dist(a, d)
             else:
-                aligned = abs(center - (top + base) / 2) <= .5 * (bottom-y)
+                aligned = abs(center - (top + base) / 2) <= 0.5 * (bottom - y)
             if aligned:
                 line.append((box, text))
                 break
@@ -225,9 +256,9 @@ def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
                 gap = x - tuple(last)[2]
                 field = FIELD.fullmatch(text.strip())
                 simple = LABEL.fullmatch(text)
-                if gap > (4 if field or simple else 2) * (bottom-y):
+                if gap > (4 if field or simple else 2) * (bottom - y):
                     text += "|"
-                elif simple and (not text.lower().endswith("mail") or gap > (bottom-y)*.5):
+                elif simple and (not text.lower().endswith("mail") or gap > (bottom - y) * 0.5):
                     text += ": "
                 else:
                     text += " "
@@ -242,28 +273,31 @@ def detect(rows, words=(), categories=CATEGORIES, characters=None, image=None,
                 found.add(patch)
         matches = []
         boundaries = {left for left, _, _ in offsets[1:]}
-        for start, end in sorted(spans(text, words, categories, threshold, boundaries)):
+        candidates = list(spans(text, words, categories, threshold, boundaries))
+        # Retry isolated boxes when joining adjacent numbers broke a pattern.
+        # Keep the local offsets instead of promoting a hit to the entire box.
+        if len(offsets) > 1:
+            for left, right, _ in offsets:
+                if (not any(left < end and right > start for start, end in candidates)
+                        and not BEFORE.search(text[:left]) and not AFTER.match(text[right:])):
+                    candidates.extend((left + a, left + b) for a, b in
+                                      spans(text[left:right], words, categories, threshold))
+        for start, end in sorted(candidates):
             if matches and start < matches[-1][1]:
                 matches[-1] = matches[-1][0], max(end, matches[-1][1])
             else:
                 matches.append((start, end))
-        # A single line may contain two separate numbers with no label between.
-        for left, right, box in offsets:
-            if not any(left < end and right > start for start, end in matches):
-                if (not BEFORE.search(text[:left]) and not AFTER.match(text[right:])
-                        and any(spans(text[left:right], words, categories, threshold))):
-                    found.add(box)
         for start, end in matches:
             for left, right, box in offsets:
                 if left < end and right > start:
-                    found.add(precise_box(box, text[left:right], max(0, start-left),
-                                          min(end, right)-left, (characters or {}).get(box), image))
+                    found.add(precise_box(box, text[left:right], max(0, start - left),
+                                          min(end, right) - left, (characters or {}).get(box), image))
     if edits is not None and categories & {"india", "international"}:
         edits.update(rows, found)
     return sorted(found, key=tuple)
 
 
-def censor(native, boxes, regions, padding):
+def censor(native: np.ndarray, boxes, regions, padding: int) -> np.ndarray:
     """Mask before preview scaling so OpenCV applies exactly the same transform."""
     output = native.copy()
     h, w = native.shape[:2]
@@ -272,11 +306,11 @@ def censor(native, boxes, regions, padding):
             points = np.rint(box.points).astype(np.int32)
             cv2.fillPoly(output, [points], (0, 0, 0, 255), lineType=cv2.LINE_8)
             if padding:
-                cv2.polylines(output, [points], True, (0, 0, 0, 255), 2*padding, cv2.LINE_8)
+                cv2.polylines(output, [points], True, (0, 0, 0, 255), 2 * padding, cv2.LINE_8)
             continue
         x, y, right, bottom = box
-        output[max(0, y-padding):min(h, bottom+padding),
-               max(0, x-padding):min(w, right+padding)] = (0, 0, 0, 255)
+        output[max(0, y - padding):min(h, bottom + padding),
+               max(0, x - padding):min(w, right + padding)] = (0, 0, 0, 255)
     for x, y, right, bottom in regions:
-        output[int(y*h):math.ceil(bottom*h), int(x*w):math.ceil(right*w)] = (0, 0, 0, 255)
+        output[int(y * h):math.ceil(bottom * h), int(x * w):math.ceil(right * w)] = (0, 0, 0, 255)
     return output

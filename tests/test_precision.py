@@ -4,10 +4,10 @@ from unittest.mock import Mock
 import cv2
 import numpy as np
 
-from geometry import Quad
-from privacy import censor, detect, spans
-from timeline import Snapshot
-from tracking import VideoTimeline, follow
+from streamguard.geometry import Quad
+from streamguard.privacy import censor, detect, spans
+from streamguard.timeline import Snapshot
+from streamguard.tracking import VideoTimeline, follow
 
 
 class PolygonTests(unittest.TestCase):
@@ -92,7 +92,7 @@ class EditingTests(unittest.TestCase):
 
 class CacheTests(unittest.TestCase):
     def test_duplicate_crops_and_intervening_scans(self):
-        from recognition import CachedRecognizer
+        from streamguard.recognition import CachedRecognizer
         from rapidocr.ch_ppocr_rec.typings import TextRecInput, TextRecOutput
 
         base = Mock()

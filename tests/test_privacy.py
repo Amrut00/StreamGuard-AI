@@ -5,9 +5,9 @@ from unittest.mock import Mock, patch
 
 import numpy as np
 
-from ocr import Worker, scan
-from preview import render
-from privacy import CATEGORIES, censor, detect, settings, spans
+from streamguard.ocr import Worker, scan
+from streamguard.preview import render
+from streamguard.privacy import CATEGORIES, censor, detect, settings, spans
 
 
 class PatternTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class PatternTests(unittest.TestCase):
         boxes = [(0, 0, 120, 20), (130, 0, 250, 20)]
         self.assertEqual(detect(zip(boxes, ["9000000001", "9000000002"])), boxes)
 
-    @patch("privacy.Path.read_text", return_value='{"regions":[[0,0,1,2]]}')
+    @patch("streamguard.privacy.Path.read_text", return_value='{"regions":[[0,0,1,2]]}')
     def test_invalid_region(self, read):
         with self.assertRaises(ValueError):
             settings("privacy.json")
@@ -77,7 +77,7 @@ class WorkerTests(unittest.TestCase):
             self.assertLess(monotonic(), end)
             sleep(.005)
 
-    @patch("ocr.engine", side_effect=RuntimeError("private detail"))
+    @patch("streamguard.ocr.engine", side_effect=RuntimeError("private detail"))
     def test_failure_blocks_output(self, engine):
         worker = Worker(3, .5, [], CATEGORIES)
         self.addCleanup(worker.close)
@@ -87,8 +87,8 @@ class WorkerTests(unittest.TestCase):
         self.assertNotIn("private", warning)
         self.assertFalse(render(np.ones((20, 20, 4), np.uint8), "native", warning, [], [], 0).any())
 
-    @patch("ocr.engine")
-    @patch("ocr.scan", side_effect=RuntimeError("private detail"))
+    @patch("streamguard.ocr.engine")
+    @patch("streamguard.ocr.scan", side_effect=RuntimeError("private detail"))
     def test_inference_error(self, failed_scan, engine):
         worker = Worker(3, .5, [], CATEGORIES)
         self.addCleanup(worker.close)
@@ -96,7 +96,7 @@ class WorkerTests(unittest.TestCase):
         self.wait_for(lambda: worker.failed)
         self.assertIn("FAILED", worker.state()[0])
 
-    @patch("ocr.engine")
+    @patch("streamguard.ocr.engine")
     def test_outdated_masks_block_changed_content(self, engine):
         worker = Worker(3, .5, [], CATEGORIES)
         self.addCleanup(worker.close)
@@ -107,8 +107,8 @@ class WorkerTests(unittest.TestCase):
             self.assertIn("stale", warning)
             self.assertEqual(boxes, [])
 
-    @patch("ocr.engine")
-    @patch("ocr.scan")
+    @patch("streamguard.ocr.engine")
+    @patch("streamguard.ocr.scan")
     def test_latest_only_resize_and_static_persistence(self, scan_frame, engine):
         release, entered = Event(), Event()
         seen = []
@@ -131,7 +131,7 @@ class WorkerTests(unittest.TestCase):
         self.wait_for(lambda: worker.scans == 2)
         self.assertEqual(seen, [1, 3])
         engine.assert_called_once()
-        with patch("ocr.perf_counter", return_value=monotonic() + 100):
+        with patch("streamguard.ocr.perf_counter", return_value=monotonic() + 100):
             self.assertFalse(worker.state()[0])
             self.assertEqual(len(worker.state()[1]), 1)
         worker.submit(np.ones((50, 50, 4), np.uint8))

@@ -5,10 +5,10 @@ from unittest.mock import patch
 
 import numpy as np
 
-from ocr import Worker
-from preview import render
-from privacy import CATEGORIES, detect, spans
-from timeline import Snapshot, Timeline
+from streamguard.ocr import Worker
+from streamguard.preview import render
+from streamguard.privacy import CATEGORIES, detect, spans
+from streamguard.timeline import Snapshot, Timeline
 
 
 def sample(seq, t, x):
@@ -53,8 +53,8 @@ class TimelineTests(unittest.TestCase):
         timeline.clear()
         self.assertIsNone(timeline.poll(100, 1)[0])
 
-    @patch("ocr.engine")
-    @patch("ocr.scan")
+    @patch("streamguard.ocr.engine")
+    @patch("streamguard.ocr.scan")
     def test_source_switch_late_result_and_failure(self, scan, engine):
         entered, release = Event(), Event()
 

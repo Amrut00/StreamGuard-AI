@@ -5,8 +5,8 @@ from unittest.mock import Mock, patch
 import cv2
 import numpy as np
 
-from capture import WindowCapture, fit_frame, select_window
-from preview import preview, report
+from streamguard.capture import WindowCapture, fit_frame, select_window
+from streamguard.preview import preview, report
 
 
 class FrameTests(unittest.TestCase):
@@ -31,10 +31,10 @@ class FrameTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fit_frame(pixels)
 
-    @patch("capture.WindowsCapture")
+    @patch("streamguard.capture.WindowsCapture")
     def test_only_latest_frame_survives(self, source):
         capture = WindowCapture(1)
-        with patch("capture.perf_counter", side_effect=[1, 1.001, 2, 2.002]):
+        with patch("streamguard.capture.perf_counter", side_effect=[1, 1.001, 2, 2.002]):
             for value in (2, 7):
                 frame = SimpleNamespace(frame_buffer=np.full((4, 4, 4), value, np.uint8))
                 capture.on_frame_arrived(frame, Mock())
@@ -44,7 +44,7 @@ class FrameTests(unittest.TestCase):
         self.assertAlmostEqual(ms, 2)
         self.assertIsNone(capture.take())
 
-    @patch("capture.WindowsCapture")
+    @patch("streamguard.capture.WindowsCapture")
     def test_bad_frame_stops_capture(self, source):
         capture = WindowCapture(1)
         control = Mock()
@@ -52,7 +52,7 @@ class FrameTests(unittest.TestCase):
         control.stop.assert_called_once()
         self.assertTrue(capture.error)
 
-    @patch("capture.cv2.resize")
+    @patch("streamguard.capture.cv2.resize")
     def test_native_and_smaller_frames_are_never_resampled(self, resize):
         pixels = np.full((200, 300, 4), 77, np.uint8)
         native = fit_frame(pixels)
@@ -64,18 +64,18 @@ class FrameTests(unittest.TestCase):
         self.assertEqual(np.count_nonzero(padded), 200 * 300 * 3)
         resize.assert_not_called()
 
-    @patch("capture.cv2.resize", wraps=cv2.resize)
+    @patch("streamguard.capture.cv2.resize", wraps=cv2.resize)
     def test_downscale_once(self, resize):
         fit_frame(np.ones((1080, 1920, 4), np.uint8), "720p")
         resize.assert_called_once()
         self.assertEqual(resize.call_args.kwargs["interpolation"], cv2.INTER_AREA)
 
-    @patch("capture.WindowsCapture")
+    @patch("streamguard.capture.WindowsCapture")
     def test_duplicate_after_take_and_reused_native_memory(self, source):
         capture = WindowCapture(1)
         pixels = np.ones((3, 2, 4), np.uint8)
         frame = SimpleNamespace(frame_buffer=pixels)
-        with patch("capture.perf_counter", side_effect=[1, 1.001, 2]):
+        with patch("streamguard.capture.perf_counter", side_effect=[1, 1.001, 2]):
             capture.on_frame_arrived(frame, Mock())
             original, _ = capture.take()
             capture.on_frame_arrived(frame, Mock())
@@ -84,12 +84,12 @@ class FrameTests(unittest.TestCase):
         self.assertIsNone(capture.take())
         self.assertEqual(capture.count, 1)
 
-    @patch("capture.WindowsCapture")
+    @patch("streamguard.capture.WindowsCapture")
     def test_limits_recover_from_jitter(self, source):
         for fps in (30, 60):
             capture = WindowCapture(1, fps)
             for i, tick in enumerate((0, 0.5, 1.2, 2.05)):
-                with patch("capture.perf_counter", return_value=1 + tick / fps):
+                with patch("streamguard.capture.perf_counter", return_value=1 + tick / fps):
                     capture.on_frame_arrived(SimpleNamespace(
                         frame_buffer=np.full((2, 3, 4), i, np.uint8)), Mock())
             self.assertEqual(capture.count, 3)
@@ -106,8 +106,8 @@ class PreviewTests(unittest.TestCase):
         output.assert_called_once_with("2.00 s | average capture 5.00 FPS | average preview 2.00 FPS | "
                                        "processing mean 2.50 ms | P95 3.85 ms")
 
-    @patch("preview.draw_overlay")
-    @patch("preview.cv2.pollKey")
+    @patch("streamguard.preview.draw_overlay")
+    @patch("streamguard.preview.cv2.pollKey")
     def test_quit_keys_release_capture_even_without_frames(self, wait, draw):
         for key in (27, ord("q"), ord("Q")):
             capture = Mock(error=None)

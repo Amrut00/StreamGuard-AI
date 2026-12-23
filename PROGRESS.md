@@ -7,7 +7,32 @@
 
 ## Current milestone
 
-Phase 2.4 is implemented locally. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 3 is implemented locally. Feature development is frozen at Phase 2.4.1. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+
+### Phase 3 — Code cleanup and repository organization
+
+- Moved application modules into `streamguard/` and synthetic workloads into `benchmarks/`. Each package has an `__init__.py` to identify it to Python. The five root launchers preserve the original PowerShell commands. Tests import the application package directly.
+- Shared Windows memory and GPU sampling now lives in `benchmarks/resources.py`. Named existing constants, clarified timing and coordinate calculations, and added type hints. Detection rules, thresholds, playback and redaction behavior were kept intact.
+- Moved the fictional JSON example to `config/privacy.example.json` and detailed instructions to [the usage guide](docs/USAGE.md). Expanded ignore rules for local data, credentials and generated files. Retained the six direct dependency versions.
+- All 58 tests passed before and after. The four argument parsers produced identical help output. Verified package imports, private settings loading with the public fixture, both mocked preview launch paths, pip dependency consistency, and actual CPU and CUDA inference. No new installation or live window test was performed.
+- All four synthetic launchers completed. The CPU OCR check reported 30/30 row decisions. The CUDA Strict privacy replay exposed marked ink on 1/54 releases. The separate CUDA Smooth video replay exposed ink on 6/233 releases. These were execution checks on different workloads, not a comparison or formal evaluation.
+
+Phase 4 will cover formal evaluation and benchmarking. Phase 5 will cover portfolio documentation and demonstration. OBS integration and NSFW detection remain future scope.
+
+### Phase 2.4.1 — Multiple values in one line
+
+Synthetic edits reproduced the whole-line bug. A weak character at just one match boundary returned the full OCR polygon. That polygon covered the other masks, and lookahead could copy it into earlier frames. The matcher could also read the next label as another part of an email domain. The fix separates field boundaries, recognizes explicitly labelled UserIDs, retains local match offsets on retries and expands doubtful cuts outward. Tracking still receives conservative masks when character alignment fails.
+
+Matched local CUDA replay against 28fde8d used 36 fictional lines (Consolas and Segoe UI, 18/24/28 px, including +6° and −5°) and 11 editing states at 6 scans/s. Smooth also included 11 intervening uninspected frames with a caret change. Both timelines used a simulated two-second delay and six pixels of padding. This measures the masks on synthetic images, not live Notepad playback.
+
+| Mode | Frames with any exposed sensitive ink | Ordinary ink preserved | Mean excess masked pixels/frame |
+| --- | --- | --- | --- |
+| Strict | 30/47 → 1/47 | 61.9% → 96.5% | 16,761 → 10,014 |
+| Smooth | 37/58 → 1/58 | 50.5% → 95.0% | 19,476 → 10,137 |
+
+Ink was measured with binary font masks. Excess counts black pixels outside sensitive ink expanded six pixels in each direction. Baseline exposure includes the previously unsupported UserID. In the remaining miss OCR returned only the UserID box for a long 18 px Segoe UI line. It omitted the phone and email. Close punctuation can still be covered and sampling can miss edits.
+
+Mean/P95 scan time over 108 warmed 1800×280 scans was 21.85/24.40 ms before and 20.89/22.80 ms after. This short run shows no obvious scan slowdown and does not establish a live FPS gain. All 58 unit tests passed. The new tests/test_multivalue.py checks value boundaries, tilted and proportional glyphs, uncertain edges and buffered edits using fictional inputs.
 
 ### Phase 2.4 — Context, editing and motion
 
@@ -182,7 +207,7 @@ An isolated 1100×75 line took about 28 ms in two warm CUDA trials. Cropping at 
 
 - Static sources may report zero FPS. Minimized or protected windows may freeze or turn black. A desktop mirror inside the source can recurse.
 - Pending checks include live resizing with OCR, fullscreen, games, small fonts, PAN and Indian phone recognition on synthetic images, and sustained CPU throughput. Pattern tests alone do not measure OCR accuracy.
-- Phase 2.1 supersedes the earlier unscanned preview behavior. False negatives and masking of whole lines remain possible. No Phase 3 work or OBS pipeline has been implemented. See [project plan](PROJECT_PLAN.md).
+- Phase 2.1 supersedes the earlier unscanned preview behavior. False negatives and masking of whole lines remain possible. See the revised [project plan](PROJECT_PLAN.md).
 
 ## Benchmarks
 

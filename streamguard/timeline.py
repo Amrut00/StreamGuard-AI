@@ -4,12 +4,17 @@ from collections import deque
 from dataclasses import dataclass
 from math import ceil
 
-import numpy as np
 import cv2
+import numpy as np
+
+
+QUEUE_HEADROOM = 4
 
 
 @dataclass(eq=False)
 class Snapshot:
+    """Keep the native input, capture time and its own inspection result together."""
+
     sequence: int
     captured: float
     pixels: np.ndarray
@@ -26,11 +31,12 @@ def scene_thumbnail(image, previous):
     if previous is None:
         return thumb, False
     difference = cv2.absdiff(thumb, previous)[:, :, :3]
-    return thumb, bool(np.mean(difference) > 45 or np.mean(difference.max(axis=2) > 65) > .42)
+    return thumb, bool(np.mean(difference) > 45 or np.mean(difference.max(axis=2) > 65) > 0.42)
 
 
-def capacity(delay, fps, size, budget):
-    slots = ceil(delay * fps) + 4
+def capacity(delay: float, fps: float, size: int, budget: int) -> int:
+    """Allow scheduling jitter and reject a pixel budget too small for the delay."""
+    slots = ceil(delay * fps) + QUEUE_HEADROOM
     required = slots * size
     if required > budget:
         raise ValueError(f"Delay queue requires {ceil(required / 2**20)} MiB. "
@@ -39,6 +45,8 @@ def capacity(delay, fps, size, budget):
 
 
 class Timeline:
+    """Strict playback holds the last inspected snapshot when OCR falls behind."""
+
     def __init__(self, delay, budget=256 * 1024 * 1024):
         self.delay = delay
         self.budget = budget

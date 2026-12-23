@@ -1,4 +1,4 @@
-"""Select a Windows source and hand one processed frame to the preview."""
+"""Select a Windows source and hand the latest native frame to the preview."""
 
 import ctypes
 from ctypes import wintypes
@@ -14,7 +14,8 @@ TITLE = "StreamGuard AI - EXPERIMENTAL - UNSAFE FOR LIVE BROADCAST"
 user32 = ctypes.WinDLL("user32", use_last_error=True)
 
 
-def select_window(query):
+def select_window(query: str) -> int:
+    """Resolve one visible window to its handle, which survives title changes."""
     query = query.strip().casefold()
     if not query or query == TITLE.casefold():
         raise ValueError("Choose a non-empty title other than the preview.")
@@ -41,13 +42,13 @@ def select_window(query):
 RESOLUTIONS = {"native": None, "1080p": (1920, 1080), "720p": (WIDTH, HEIGHT)}
 
 
-def validate(pixels):
+def validate(pixels: np.ndarray) -> None:
     if (not isinstance(pixels, np.ndarray) or pixels.dtype != np.uint8
             or pixels.ndim != 3 or pixels.shape[2] != 4 or not pixels.size):
         raise ValueError("Invalid capture frame.")
 
 
-def fit_frame(pixels, resolution="native"):
+def fit_frame(pixels: np.ndarray, resolution: str = "native") -> np.ndarray:
     """Build a separate BGR preview without enlarging or modifying native pixels."""
     validate(pixels)
     h, w = pixels.shape[:2]
@@ -64,6 +65,8 @@ def fit_frame(pixels, resolution="native"):
 
 
 class WindowCapture:
+    """Copy unique updates out of Windows-owned memory into one replaceable slot."""
+
     def __init__(self, hwnd, fps=30):
         self.source = WindowsCapture(window_hwnd=hwnd, cursor_capture=False)
         self.source.event(self.on_frame_arrived)
@@ -107,7 +110,7 @@ class WindowCapture:
         self.closed.set()
         self.ready.set()
 
-    def take(self):
+    def take(self) -> tuple[np.ndarray, float] | None:
         with self.lock:
             result, self.latest = self.latest, None
             if result is not None:

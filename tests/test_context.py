@@ -5,10 +5,10 @@ import unittest
 import cv2
 import numpy as np
 
-from geometry import Quad
-from privacy import Edits, detect, evidence, spans
-from timeline import Snapshot
-from tracking import VideoTimeline, covered, follow
+from streamguard.geometry import Quad
+from streamguard.privacy import Edits, detect, evidence, spans
+from streamguard.timeline import Snapshot
+from streamguard.tracking import VideoTimeline, covered, follow
 
 
 class ContextTests(unittest.TestCase):

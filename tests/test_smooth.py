@@ -3,10 +3,10 @@ from unittest.mock import Mock
 
 import numpy as np
 
-from preview import unique
-from privacy import spans
-from timeline import Snapshot, capacity
-from tracking import VideoTimeline, follow
+from streamguard.preview import unique
+from streamguard.privacy import spans
+from streamguard.timeline import Snapshot, capacity
+from streamguard.tracking import VideoTimeline, follow
 
 
 def frame(seq, timestamp, x=30, inspected=False, color=245):
@@ -88,7 +88,7 @@ class SmoothTests(unittest.TestCase):
             self.assertFalse(list(spans(value)))
 
     def test_cache_requires_identical_crops(self):
-        from recognition import CachedRecognizer
+        from streamguard.recognition import CachedRecognizer
         from rapidocr.ch_ppocr_rec.typings import TextRecInput, TextRecOutput
 
         model = Mock()

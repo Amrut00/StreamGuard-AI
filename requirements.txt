@@ -1,6 +1,9 @@
+# Windows x64, Python 3.13.2. Use the GUI build for the OpenCV preview.
 windows-capture==2.0.1
 numpy==2.5.5
 opencv-python==5.1.0.95
+
+# RapidOCR uses one ONNX Runtime distribution for both CUDA and CPU.
 rapidocr==3.6.0
 onnxruntime-gpu==1.24.4
 nvidia-cudnn-cu12==9.10.2.21

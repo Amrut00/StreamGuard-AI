@@ -5,14 +5,15 @@ from time import perf_counter
 
 import cv2
 
-from privacy import Edits, detect
-from geometry import Quad
-from recognition import CachedRecognizer
-from timeline import Snapshot, Timeline, capacity, scene_thumbnail
-from tracking import VideoTimeline, backtrack
+from streamguard.geometry import Quad
+from streamguard.privacy import Edits, detect
+from streamguard.recognition import CachedRecognizer
+from streamguard.timeline import Snapshot, Timeline, capacity, scene_thumbnail
+from streamguard.tracking import VideoTimeline, backtrack
 
 
-def engine(device="auto", side=1280, cache=True):
+def engine(device: str = "auto", side: int = 1280, cache: bool = True):
+    """Initialize once and verify the provider for both detection and recognition."""
     import onnxruntime as ort
     from rapidocr import RapidOCR
 
@@ -60,6 +61,7 @@ def engine(device="auto", side=1280, cache=True):
 
 
 def scan(model, native, confidence, words, categories, threshold=4, edits=None):
+    """Return native mask polygons and elapsed milliseconds for one input frame."""
     start = perf_counter()
     image = cv2.cvtColor(native, cv2.COLOR_BGRA2BGR)
     prepared = perf_counter()
@@ -71,7 +73,8 @@ def scan(model, native, confidence, words, categories, threshold=4, edits=None):
         stages = (0, 0, 0)
         alignment = ()
     else:
-        entries = zip(result.boxes if result.boxes is not None else (), result.txts or (), result.scores or ())
+        polygons = result.boxes if result.boxes is not None else ()
+        entries = zip(polygons, result.txts or (), result.scores or ())
         stages = result.elapse_list or (0, 0, 0)
         alignment = result.word_results or ()
     for i, (polygon, text, score) in enumerate(entries):
@@ -89,6 +92,8 @@ def scan(model, native, confidence, words, categories, threshold=4, edits=None):
 
 
 class Worker:
+    """Run OCR off the preview thread with one replaceable pending input."""
+
     def __init__(self, hz, confidence, words, categories, device="auto", delay=2,
                  mode="strict", fps=30, buffer_mib=1024, side=1280, threshold=4):
         self.device = device
@@ -114,6 +119,7 @@ class Worker:
             if (source, native.shape) != self.shape:
                 self.timeline.slots = capacity(self.timeline.delay, self.queue_rate,
                                                native.nbytes, self.budget)
+                # Discard in-flight results from a different source or size.
                 self.generation += 1
                 self.shape = source, native.shape
                 self.timeline.clear()
@@ -174,7 +180,7 @@ class Worker:
                 self.failed = True
                 self.timeline.clear()
 
-    def output(self, now):
+    def output(self, now: float) -> tuple[Snapshot | None, str]:
         with self.condition:
             if self.failed:
                 return None, "OCR FAILED - blocked"
@@ -198,7 +204,7 @@ class Worker:
                 return "OCR FAILED - blocked", [], 0, self.scans
             if self.result is None:
                 return "OCR starting - blocked", [], 0, self.scans
-            sequence, boxes, ms, start = self.result
+            sequence, boxes, ms, _ = self.result
             if sequence != self.sequence:
                 return "Result stale for current input", [], ms, self.scans
             return "", boxes, ms, self.scans

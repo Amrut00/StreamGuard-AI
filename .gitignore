@@ -1,5 +1,15 @@
 # Virtual environment and Python caches
 .venv/
+venv/
+.coverage*
+htmlcov/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+.github/modernize/.runtime/
+.vscode/
+.idea/
 __pycache__/
 *.py[cod]
 .pytest_cache/
@@ -10,10 +20,17 @@ __pycache__/
 .env
 .env.*
 !.env.example
-credentials*.json
 secrets/
 privacy*.json
+config/*
+!config/privacy.example.json
 *.local.json
+*.local.yaml
+*.local.yml
+*credentials*.json
+*secrets*.json
+*.pfx
+*.p12
 *.pem
 *.key
 
@@ -23,6 +40,24 @@ captures/
 recordings/
 data/
 outputs/
+output/
+results/
+reports/
+artifacts/
+datasets/
+videos/
+frames/
+*.csv
+*.npy
+*.npz
+*.gif
+*.tiff
+*.tif
+*.heic
+*.avif
+*.m4v
+*.wmv
+*.flv
 *.png
 *.jpg
 *.jpeg
@@ -37,6 +72,10 @@ outputs/
 # Downloaded model weights
 weights/
 models/
+.cache/
+*.engine
+*.onnx.data
+*.bin
 *.pdparams
 *.pdiparams
 *.pdmodel
