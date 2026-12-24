@@ -1,11 +1,60 @@
 """Reuse pixel-identical recognition crops in a bounded, in-memory cache."""
 
 from collections import OrderedDict
+from copy import copy
+from functools import cached_property
 from time import perf_counter
+
+import numpy as np
 
 
 MAX_CACHE_BYTES = 8 * 1024 * 1024
 MAX_CACHE_ENTRIES = 256
+
+
+def compact_decode(decoder):
+    """Read confidence at each winning index instead of reducing all classes twice."""
+    def decode(preds, return_word_box=False, *, wh_ratio_list, max_wh_ratio):
+        indices = preds.argmax(axis=2)
+        scores = np.take_along_axis(preds, indices[..., None], axis=2)[..., 0]
+        return decoder.decode(indices, scores, return_word_box, wh_ratio_list,
+                              max_wh_ratio, remove_duplicate=True)
+    return decode
+
+
+class LineCharacters:
+    """One scan's character projection, shared by all partial masks on a line."""
+
+    def __init__(self, project, image, box, text, info, result):
+        self.project = project
+        self.image = image
+        self.box = box
+        self.text = text
+        self.info = info
+        self.result = result
+
+    @cached_property
+    def coordinates(self):
+        # RapidOCR 3.6 replaces word_results during projection. Give it an
+        # isolated single-line view so cached recognition data stays intact.
+        line = copy(self.result)
+        line.txts = (self.text,)
+        line.word_results = (self.info,)
+        projected = self.project([self.image], [self.box], line)
+        return projected[0] if projected else ()
+
+    def __iter__(self):
+        return iter(self.coordinates)
+
+
+def defer_characters(project):
+    """Preserve RapidOCR's row order through confidence filtering."""
+    def lines(images, boxes, result):
+        template = copy(result)
+        return tuple(LineCharacters(project, image, box, text, info, template)
+                     for image, box, text, info in zip(
+                         images, boxes, result.txts, result.word_results, strict=True))
+    return lines
 
 
 class CachedRecognizer:

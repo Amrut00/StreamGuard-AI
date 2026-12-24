@@ -8,7 +8,7 @@ import cv2
 from streamguard.email_recovery import recover_emails
 from streamguard.geometry import Quad
 from streamguard.privacy import Edits, detect
-from streamguard.recognition import CachedRecognizer
+from streamguard.recognition import CachedRecognizer, compact_decode, defer_characters
 from streamguard.timeline import Snapshot, Timeline, capacity, scene_thumbnail
 from streamguard.tracking import VideoTimeline, backtrack
 
@@ -57,6 +57,8 @@ def engine(device: str = "auto", side: int = 1280, cache: bool = True):
     op = model.text_det.get_preprocess(side)
     op.limit_side_len = side
     model.text_det.get_preprocess = lambda _: op
+    model.calc_word_boxes = defer_characters(model.calc_word_boxes)
+    model.text_rec.postprocess_op = compact_decode(model.text_rec.postprocess_op)
     if cache:
         model.text_rec = CachedRecognizer(model.text_rec)
     return model

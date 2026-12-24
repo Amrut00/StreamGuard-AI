@@ -7,7 +7,13 @@
 
 ## Current milestone
 
-Phase 4.2.3 is complete against `c48aaee`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.4 compares against `31fac32`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+
+### Phase 4.2.4 — OCR performance
+
+Profiling the original engine found that recognition and unconditional projection of every character dominated dense pages. [Recognition helpers](streamguard/recognition.py) now read the confidence of the winning class directly and defer RapidOCR's original coordinate calculation until a substring needs it. Multiple matches on one line share that calculation for one scan. The existing exact-pixel cache, input dimensions, six-crop batches, models, thresholds, timeline and tracking remain unchanged.
+
+[Regression tests](tests/test_recognition.py) compare decoded text, confidence and word metadata on blanks, ties and repeated characters. They verify isolated per-line metadata, shared projection and the conservative fallback. All 88 project tests and eight evaluation tests passed. A CPU smoke test returned three masks on each of two synthetic video frames. Both full CUDA passes completed with identical polygons on all 1,646 inputs.
 
 ### Phase 4.2.3 — Remaining detection and masking improvements
 
