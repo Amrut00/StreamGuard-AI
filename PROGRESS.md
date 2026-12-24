@@ -280,3 +280,7 @@ Windows smoke benchmarks used a changing solid-color OpenCV window (1400×800 cl
 | 720p | 30 | 30.17 | 29.92 | 5.53 | 6.28 |
 
 Pending follow-up includes longer matched runs with real video and visual checks of text clarity. See README for metric definitions.
+
+## Phase 4.2.5 · Selection freeze
+
+Verified all 30 pinned ScreenLeak samples and reviewed alignment before inference. [Protocol and manifest digest](evaluation/SCREENLEAK.md). Production remains at 83820cd.
