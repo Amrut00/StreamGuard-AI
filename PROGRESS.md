@@ -7,9 +7,13 @@
 
 ## Current milestone
 
-Phase 4.2.4 compares against `31fac32`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.4 is complete against `31fac32`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
 
 ### Phase 4.2.4 — OCR performance
+
+During final verification the source-switch test once read an empty queue between the worker's counter increment and queue append. The test now reads both under the worker's existing lock. Its assertions passed 40 consecutive repetitions and the full suites passed again. No scheduling code changed.
+
+The [matched comparison](BENCHMARKS.md) measured 486.99 → 405.97 ms mean and 828.99 → 698.45 ms P95 with unchanged foreground and localization results. Both scan targets remain open. The [replay protocol](evaluation/PERFORMANCE.md) uses identical counters on both revisions. Smooth released all 600 inputs per version with three exposed frames each. Strict increased from 185 to 192 unique releases with no observed exposure. These results cover synthetic video only.
 
 Profiling the original engine found that recognition and unconditional projection of every character dominated dense pages. [Recognition helpers](streamguard/recognition.py) now read the confidence of the winning class directly and defer RapidOCR's original coordinate calculation until a substring needs it. Multiple matches on one line share that calculation for one scan. The existing exact-pixel cache, input dimensions, six-crop batches, models, thresholds, timeline and tracking remain unchanged.
 

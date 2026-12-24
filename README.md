@@ -4,7 +4,7 @@
 
 StreamGuard AI previews a selected Windows application and hides sensitive text locally. It combines Windows Graphics Capture, RapidOCR, ONNX Runtime and OpenCV. No cloud OCR service or recording is required.
 
-**Phase 4.2.3 · Email recovery and contextual identifiers. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
+**Phase 4.2.4 · OCR performance. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
 
 ## Run on Windows
 
@@ -73,4 +73,4 @@ The replays use generated images. Their results do not establish live privacy ac
 
 The [WebPII development comparison](BENCHMARKS.md) found full estimated foreground coverage for the remaining six missed emails, four partial emails and five missed phones. Localization F1 at IoU 0.50 rose from 59.53% to 61.65%. Scan latency increased. The foreground estimate measures contrast inside annotated boxes. It cannot establish legibility, independent accuracy or live privacy. Explicit username declarations have synthetic tests only.
 
-The [roadmap](PROJECT_PLAN.md) continues with OCR performance. See [known issues](KNOWN_ISSUES.md) for unresolved risks and the [changelog](CHANGELOG.md) for completed milestones.
+The [matched performance comparison](evaluation/PERFORMANCE.md) measured a mean CUDA scan time of 405.97 ms versus 486.99 ms with identical polygons on 1,646 images. Short flashes still escaped masking in Smooth mode. The [roadmap](PROJECT_PLAN.md) continues with independent validation. See [known issues](KNOWN_ISSUES.md) for unresolved risks and the [changelog](CHANGELOG.md) for completed milestones.

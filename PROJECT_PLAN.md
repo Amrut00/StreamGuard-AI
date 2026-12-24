@@ -17,8 +17,8 @@ Build a local Windows preview and learn practical computer vision engineering th
 | Phase 4.2.1 | [Detailed failure analysis](evaluation/FAILURES.md) | Baseline recorded |
 | Phase 4.2.2 | Contextual phone detection and false positive reduction | [Development comparison complete](BENCHMARKS.md) |
 | Phase 4.2.3 | Mask positioning and remaining detection issues | [Development comparison complete](BENCHMARKS.md) |
-| Phase 4.2.4 | OCR performance optimization | Next |
-| Phase 4.2.5 | Re-evaluation and independent validation | Planned |
+| Phase 4.2.4 | OCR performance optimization | [Measured on CUDA](BENCHMARKS.md) |
+| Phase 4.2.5 | Re-evaluation and independent validation | Next |
 | Phase 4.3 | Video and temporal evaluation | Planned |
 | Phase 4.4 | Performance benchmarking | Planned |
 | Phase 4.5 | Consolidated evaluation report | Planned |

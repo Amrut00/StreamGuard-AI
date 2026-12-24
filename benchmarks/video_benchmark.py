@@ -85,6 +85,11 @@ def replay(mode, device, hz, side):
         previous = last_image = None
         latencies, delays, costs, output_times = [], [], [], []
         count = wrong = exposed = flash = missed = seen = 0
+        tracked = exposed_tracked = transitions = active_scans = 0
+        last_exposure = None
+        freeze_start = None
+        frozen = 0.0
+        released_slots = set()
         peak = 0
         start, cpu = time.perf_counter(), time.process_time()
         while True:
@@ -98,12 +103,20 @@ def replay(mode, device, hz, side):
                 count += 1
                 peak = max(peak, working_set())
             before = time.perf_counter()
-            sample, _ = worker.output(before)
+            sample, status = worker.output(before)
+            if status.startswith("FROZEN"):
+                if freeze_start is None:
+                    freeze_start = before
+            elif freeze_start is not None:
+                frozen += before - freeze_start
+                freeze_start = None
             if worker.failed:
                 raise RuntimeError("OCR failed")
             costs.append((time.perf_counter() - before) * 1000)
             if worker.scans != seen:
                 seen = worker.scans
+                if before - start < 10:
+                    active_scans = seen
                 latencies.append(worker.result[2])
             if sample is not None and sample is not previous:
                 previous = sample
@@ -112,10 +125,18 @@ def replay(mode, device, hz, side):
                     continue
                 last_image = out
                 output_times.append(time.perf_counter())
+                slot = int((output_times[-1] - start - 2) * 30)
+                if 0 <= slot < 300:
+                    released_slots.add(slot)
                 delays.append(output_times[-1] - sample.captured)
                 _, labels = scene(sample.sequence - 1)
                 visible = out[:, :, 0] != 0
-                exposed += int(np.any(visible & (labels >= 2)))
+                leak = bool(np.any(visible & (labels >= 2)))
+                exposed += leak
+                tracked += bool(sample.tracked)
+                exposed_tracked += bool(sample.tracked) and leak
+                transitions += last_exposure is not None and leak != last_exposure
+                last_exposure = leak
                 wrong += int(np.any(~visible & (labels == 1)))
                 flash += int(np.any(labels == 3))
                 missed += int(np.any(visible & (labels == 3)))
@@ -124,12 +145,18 @@ def replay(mode, device, hz, side):
         if not delays:
             raise RuntimeError("No releases during replay")
         print(mode, "synthetic input FPS / unique output FPS / scans per input second",
-              count / 10, round(len(delays) / max(10, output_times[-1] - start - 2), 2), seen / 10)
+              count / 10, round(len(delays) / max(10, output_times[-1] - start - 2), 2),
+              active_scans / 10)
         print("latency avg/p95 ms, mean delay s, polling avg/p95 ms",
               np.round([np.mean(latencies), np.percentile(latencies, 95), np.mean(delays),
                         np.mean(costs), np.percentile(costs, 95)], 3))
         print("unique, exposed, overmasked, flash shown, flash exposed",
               len(delays), exposed, wrong, flash, missed)
+        if freeze_start is not None:
+            frozen += time.perf_counter() - freeze_start
+        print("unreleased inputs, empty 30 Hz slots, flagged freeze seconds, tracked releases,"
+              " exposed tracked, exposure transitions", count - len(delays),
+              300 - len(released_slots), round(frozen, 3), tracked, exposed_tracked, transitions)
         print("process CPU % / peak working set MiB",
               round((time.process_time() - cpu) * 100/(time.perf_counter() - start) / os.cpu_count(), 2), round(peak))
     finally:

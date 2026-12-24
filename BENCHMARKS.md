@@ -100,3 +100,54 @@ Compared production `99b0e31` with `c48aaee` on the pinned WebPII selection, Win
 The [paired check](evaluation/FAILURES.md) found 15 newly fully covered estimates, zero coverage regressions, 44 new primary matches and none lost. Mean scan time rose by 5.93 ms and P95 rose by 54.74 ms. Contrast estimates can omit real glyphs. The same correlated pages informed development, with only 52 reviewed negatives from three layouts. Independent testing, username data and video validation remain outstanding.
 
 [Reproduction](evaluation/ACCURACY.md) uses isolated output directories. Prediction SHA-256 for `webpii-4.2.2-isolated` is `f5cdf63c486cc88d15e884cc991d3610893a99d26491a3bd463d2c69e6c4ebca`. For `webpii-4.2.3` it is `83f8a627b49887b604ab837a7292c5b5a3c0c74c8e1aaf632cfaa464e9c3e1d1`.
+
+## 2026-12-24 · Phase 4.2.4 OCR performance
+
+Compared `31fac32` with `021eef9` on the hardware and pinned WebPII manifest above. Both CUDA sessions used the same models and preprocessing. The baseline ran first from a local Git archive. Each full pass ran once in a fresh process with identical resource sampling and no parallel diagnostics. The [commands and profiling protocol](evaluation/PERFORMANCE.md) describe the separate repeated subset and video trials.
+
+| WebPII | Fresh baseline | Optimized |
+| --- | ---: | ---: |
+| Successful / failed images | 1,646 / 0 | 1,646 / 0 |
+| Mean / median / P95 scan ms | 486.99 / 427.82 / 828.99 | 405.97 / 360.93 / 698.45 |
+| Engine initialization s / first scan ms | 1.45 / 1,236.48 | 0.78 / 914.67 |
+| Total evaluation seconds | 848.11 | 712.23 |
+| Process CPU / device GPU mean | 5.55% / 41.00% | 5.69% / 50.26% |
+| Peak working set / sampled device VRAM MiB | 2,260 / 2,835 | 2,101 / 2,831 |
+| Micro precision / recall / F1 at 0.50 | 61.63 / 61.66 / 61.65% | 61.63 / 61.66 / 61.65% |
+| Estimated foreground / completely uncovered / partially uncovered | 100% / 0 / 0 | 100% / 0 / 0 |
+| Excess pixels / share of masked area | 2,165,018 / 29.15% | 2,165,018 / 29.15% |
+
+Mean latency fell 16.6% and P95 fell 15.7%. The 350 and 650 ms goals remain unmet. All native polygons matched exactly across the archive, fresh baseline and new run. All 1,925 estimates remained fully covered, with zero per-target losses, zero ordinary-template matches and zero unexpected masks on the 52 negatives. All three thresholds reproduce the Phase 4.2.3 results above. The 738 primary localization misses remain. Estimated contrast cannot prove legibility or live safety. This is a development set.
+
+### Matched synthetic video
+
+Two 10-second trials per version and mode at 720p, 30 input FPS, 10 Hz requested OCR, two seconds of delay and native preview. Rates and delays are trial means. Counts pool 600 inputs per mode per version. The throughput result is specific to this short generated clip and requested scan rate.
+
+| Mode | Unique FPS | Completed scans/s during input | Delay s | Exposed / unique | Unreleased inputs | Empty playback slots | Explicit freeze s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Strict before | 9.25 | 9.05 | 2.007 | 0/185 | 415 | 415 | 0 |
+| Strict after | 9.60 | 9.40 | 2.006 | 0/192 | 408 | 408 | 0 |
+| Smooth before | 30.00 | 8.70 | 2.011 | 3/600 | 0 | 0 | 0 |
+| Smooth after | 30.00 | 8.95 | 2.010 | 3/600 | 0 | 0 | 0 |
+
+Smooth exposed three of 24 flash releases in each version (0.5% of all releases). One trial per version exposed a three-frame burst, the other exposed none. Both had two transitions between exposed and protected output, zero public-ink errors and tracked masks on all 600 releases. Strict had zero exposure transitions or public-ink errors and used tracking on 165 then 170 releases. Strict displayed only seven then eight flash frames. Unreleased inputs include intentional sampling. Empty slots indicate no new output in a 30 Hz interval, including normal Strict holds. Neither metric measures capture failure. Tracking indicators are proxies, not a drift study.
+
+### Repeated stage measurements
+
+Mean milliseconds per scan over two warmed passes of the fixed [profile](evaluation/profile_ocr.py). Fresh-process sparse first scans were 424.26 and 429.84 ms respectively. Cold-start measurements vary. Cache hit rates include duplicate crops inside a batch. Rendering and motion matching are separate from scan latency.
+
+| Workload | Scan before → after | Detector before → after | Recognition before → after | Geometry before → after | Cache hits |
+| --- | --- | --- | --- | --- | ---: |
+| Sparse | 89.45 → 88.86 | 66.74 → 66.11 | 20.14 → 20.10 | 1.06 → 1.14 | 0% |
+| Static | 82.44 → 74.07 | 51.32 → 50.80 | 20.12 → 20.87 | 8.64 → 0.03 | 75% |
+| Editing | 92.11 → 89.70 | 50.28 → 49.99 | 35.98 → 37.83 | 4.03 → 0.02 | 58.2% |
+| Motion | 106.38 → 95.33 | 51.64 → 49.47 | 42.87 → 43.52 | 9.47 → 0.03 | 54.6% |
+| Web pages | 565.58 → 482.72 | 112.39 → 111.07 | 362.99 → 359.58 | 80.62 → 1.30 | 1.6% |
+
+Web preprocessing 0.76 → 0.79, crop extraction 3.54 → 3.80, cache overhead 0.48 → 0.54, privacy rules 3.68 → 4.62, rendering 1.52 → 1.56 ms. Email recovery including recognition took 6.92 → 7.28 ms, of which 0.23 → 0.24 ms was outside the recognizer and cache. Motion follow calls averaged 1.99 → 1.83 ms per input including the initial frame. Timing instrumentation and system load introduce noise.
+
+Recognition session time was 318.22 → 320.76 ms, including transfers and synchronization. Reading confidence at winning indices reduced decoding from 19.12 to 13.70 ms. Deferred coordinate projection produced most of the end-to-end savings. The optimized detector and recognition together averaged 470.65 ms on these pages. Further substantial gains require work beyond these low-risk changes.
+
+### Alternatives rejected
+
+The initial production baseline averaged 556.74 ms per web scan over two passes. RapidOCR already sorts by aspect ratio. Batch 18 increased mean output from 112 to 145 MiB per page, took 2,145 ms per scan and changed polygons on 2/12 pages. Dropping the cache changed grouping on misses, changed one page's masks and slowed motion scans from 111.61 to 139.06 ms. One ONNX intra-op thread averaged 566.29 ms per page. The cuDNN DEFAULT trial emitted convolution fallback warnings, changed one page and averaged 2,152 ms on its first pass. It was stopped early. Retained batch six, four threads, HEURISTIC, native crops and bounded exact reuse. No device binding changes because downstream decoding still consumes CPU arrays. No crop or feature was skipped for throughput.

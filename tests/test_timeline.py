@@ -76,10 +76,15 @@ class TimelineTests(unittest.TestCase):
         worker.submit(image * 2, source="b")
         release.set()
         end = monotonic() + 3
-        while worker.scans < 2:
+        # The worker increments scans and then appends under the same lock.
+        # Observe the completed update rather than the intermediate counter.
+        while True:
+            with worker.condition:
+                if worker.scans >= 2:
+                    self.assertEqual(len(worker.timeline.queue), 1)
+                    break
             self.assertLess(monotonic(), end)
             sleep(.005)
-        self.assertEqual(len(worker.timeline.queue), 1)
         self.assertEqual(worker.output(monotonic())[0].sequence, 2)
         worker.submit(image * 3, source="b")
         while not worker.failed:

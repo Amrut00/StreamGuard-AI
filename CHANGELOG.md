@@ -29,3 +29,5 @@ Added [selective email recovery](streamguard/email_recovery.py) for small text, 
 ## 2026-12-24 · Phase 4.2.4
 
 Deferred character projection until a partial mask needs it. Reused the winning recognition indices for confidence lookup. Added [equivalence tests](tests/test_recognition.py) for the pinned RapidOCR integration.
+
+Added [stage and resource measurements](evaluation/PERFORMANCE.md) and playback counters. The [matched results](BENCHMARKS.md) preserve identical WebPII polygons, remaining latency limits and Smooth flash exposures.
