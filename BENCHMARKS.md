@@ -74,3 +74,29 @@ Baseline `f78c3c2` → production rules `fdd7301`. The WebPII failures informed 
 All estimated strokes were covered for 303/308 previously missed phones (98.38%). No target lost estimated coverage or an IoU 0.50 match. Only 25 recovered masks met IoU 0.30 and none met 0.50 against the surrounding input fields. At 0.50 the 303 additional low-IoU predictions outweighed 150 removed ordinary masks, increasing FP by 153. No masks were enlarged to fit fields. The additional ignored predictions are excluded by the original rules and have no confirmed correctness label.
 
 Both latency figures worsened. A CPU baseline self-check overlapped the early part of the new run, and machine load was uncontrolled. The timing difference cannot be attributed to the matcher alone. Estimated strokes, correlated pages and the 52 negatives from three layouts limit interpretation. No temporal or independent generalization claim follows.
+
+## 2026-12-24 · Phase 4.2.3 matched development run
+
+Compared production `99b0e31` with `c48aaee` on the pinned WebPII selection, Windows hardware, CUDA detection and recognition, default settings and scorer described above. Both processed 1,646/1,646 images with no failures. The candidate ran first, followed by the baseline in a new process, without concurrent diagnostic workloads. The replay reproduced the archived polygons for all 1,646 images. Use the fresh replay for latency because the historical run overlapped diagnostics. One run per version cannot isolate causes of timing changes.
+
+| IoU | TP / FP / FN after | Micro precision before → after | Recall | F1 |
+| --- | --- | --- | --- | --- |
+| 0.30 | 1,333 / 593 / 592 | 69.03 → 69.21% | 68.68 → 69.25% | 68.85 → 69.23% |
+| 0.50 | 1,187 / 739 / 738 | 59.69 → 61.63% | 59.38 → 61.66% | 59.53 → 61.65% |
+| 0.75 | 691 / 1,235 / 1,234 | 34.36 → 35.88% | 34.18 → 35.90% | 34.27 → 35.89% |
+
+| Metric | 4.2.2 replay | 4.2.3 |
+| --- | ---: | ---: |
+| Phone / email / card recall at 0.50 | 54.38 / 70.45 / 92.00% | 54.38 / 80.85 / 92.00% |
+| Estimated foreground full / partial / zero | 1,910 / 4 / 11 | 1,925 / 0 / 0 |
+| Pooled estimated foreground coverage | 99.30% | 100.00% |
+| Reviewed ordinary-text false positives | 0 | 0 |
+| Mean box coverage / boxes reaching 95% | 68.62% / 865 | 69.15% / 875 |
+| Excess pixels / share of masked area | 2,307,649 / 30.63% | 2,165,018 / 29.15% |
+| Ignored predictions / negative images masked | 60 / 0 of 52 | 64 / 0 of 52 |
+| Mean / P95 scan latency | 500.46 / 847.17 ms | 506.39 / 901.91 ms |
+| Mean processing / total evaluation | 503.69 ms / 871.20 s | 509.67 ms / 884.25 s |
+
+The [paired check](evaluation/FAILURES.md) found 15 newly fully covered estimates, zero coverage regressions, 44 new primary matches and none lost. Mean scan time rose by 5.93 ms and P95 rose by 54.74 ms. Contrast estimates can omit real glyphs. The same correlated pages informed development, with only 52 reviewed negatives from three layouts. Independent testing, username data and video validation remain outstanding.
+
+[Reproduction](evaluation/ACCURACY.md) uses isolated output directories. Prediction SHA-256 for `webpii-4.2.2-isolated` is `f5cdf63c486cc88d15e884cc991d3610893a99d26491a3bd463d2c69e6c4ebca`. For `webpii-4.2.3` it is `83f8a627b49887b604ab837a7292c5b5a3c0c74c8e1aaf632cfaa464e9c3e1d1`.

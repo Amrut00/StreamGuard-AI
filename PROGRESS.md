@@ -7,9 +7,13 @@
 
 ## Current milestone
 
-Phase 4.2.3 builds on `c48aaee`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.3 is complete against `c48aaee`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
 
 ### Phase 4.2.3 — Remaining detection and masking improvements
+
+Final verification passed 93 tests (85 project and eight evaluation), including a new check separating missed and partially covered email recoveries. The original audit comparison still reproduces the Phase 4.2.2 results.
+
+The [sequential comparison](BENCHMARKS.md) ran `99b0e31` and then the archived application from `c48aaee`. The replay reproduced all 1,646 saved polygon sets. [Paired checks](evaluation/ACCURACY.md) against both references found 15 newly fully covered foreground estimates and no coverage losses. Mean and P95 scan latency increased. Independent validation remains pending.
 
 The 38 extent failures included 35 already protected estimates and three partial emails. A fourth partial email passed IoU 0.50. Replaying the affected layouts showed merged and split OCR lines, shifted character starts and six missing second lines. Recognition of isolated native crops succeeded where whole-line readings failed. The [email recovery module](streamguard/email_recovery.py) reuses the configured recognizer with at most four candidate crops in one batch. The detector, thresholds, padding and playback modes remain unchanged.
 

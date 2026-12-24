@@ -48,6 +48,14 @@ class FailureTests(unittest.TestCase):
         self.assertEqual(describe([target])["full_fn"], 1)
         self.assertEqual(fp_cause(page, 0, None), "Sensitive, low IoU")
 
+    def test_split_email_recovery_counts(self):
+        target = dict(self.page([self.field])["targets"][0], category="email")
+        old = [dict(target, covered=n) for n in (0, 1, target["pixels"])]
+        changes = compare_targets(old, [target] * 3)
+        self.assertEqual(changes["missed_email_recovered"], 1)
+        self.assertEqual(changes["partial_email_recovered"], 1)
+        self.assertEqual(changes["reduced_foreground"], 0)
+
     def test_duplicate_and_oversize(self):
         page = self.page([self.field, self.field])
         self.assertEqual(fp_cause(page, 0, None), "Duplicate or fragment")

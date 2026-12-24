@@ -89,3 +89,22 @@ Reapply the production censor to an opaque white canvas so existing black text c
 Raw outside area counts every masked pixel outside supported boxes. Excess excludes the union of ignored regions as well. Report excess relative to all masked pixels and to the eligible background. An unexpected negative is a reviewed negative image with any mask. These are **box measurements**. Form controls contain blank space and a fully visible digit can occupy less than 5% of a box. Character-level leakage needs separate glyph annotations or manual inspection.
 
 All 52 negatives are Amazon screenshots (25 carts, 25 cross-sell pages and two payment pages). Their review involved OCR-assisted screening and cannot rule out missed annotations. Similar page variants remain correlated even after exact deduplication. The results do not establish general false-alarm rates, live playback safety or temporal performance.
+
+## Phase 4.2.3 · Sequential comparison
+
+See the [matched table](../BENCHMARKS.md) and [diagnostics](FAILURES.md). Run from Phase 4.2.3 with the verified data, after the tests finish. Use fresh names on each repeat. Loading the previous package from a local Git archive keeps the working tree intact. The inference runner and scoring logic are unchanged from `c48aaee`. Only the comparison tool adds a named reference option.
+
+```powershell
+$python = ".\.venv\Scripts\python.exe"
+$after = "webpii-4.2.3-repeat"
+$before = "webpii-4.2.2-repeat-isolated"
+& $python evaluation/run_webpii.py --run $after
+& $python evaluation/report_webpii.py --run $after
+git archive --format=zip --output=outputs/c48aaee-repeat.zip c48aaee streamguard
+$launch = "import sys; sys.path[:0]=['outputs/c48aaee-repeat.zip','evaluation']; import streamguard; assert 'c48aaee-repeat.zip' in streamguard.__file__; import run_webpii; run_webpii.main()"
+& $python -c $launch --run $before
+& $python evaluation/report_webpii.py --run $before
+& $python evaluation/compare_phones.py --run $after --reference $before
+```
+
+The final command reads the two named prediction sets and checks manifest identity, row order, image hashes and primary counts. It pairs the same native estimates for each target and reuses measurements when polygons are identical. Without `--reference` the original audit remains the comparison point. The timing runs finished before foreground diagnostics began.
