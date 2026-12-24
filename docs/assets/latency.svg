@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, sans-serif">
+<title id="title">WebPII scan latency</title><desc id="desc">Matched CUDA passes over the same 1,646 images. Lower is faster. Mean Before · 31fac32 486.99 After · 021eef9 405.97. Median Before · 31fac32 427.82 After · 021eef9 360.93. P95 Before · 31fac32 828.99 After · 021eef9 698.45 0–900 ms scale  /  One pass per version. Model initialization excluded. All predicted polygons identical.</desc>
+<rect x="0" y="0" width="960" height="424" rx="16" fill="#f6f9fd"/>
+<rect x="28" y="25" width="5" height="52" rx="2" fill="#087663"/>
+<text x="48" y="44" font-size="26" fill="#112b46" font-weight="700" text-anchor="start">WebPII scan latency</text>
+<text x="48" y="75" font-size="17" fill="#425972" font-weight="400" text-anchor="start">Matched CUDA passes over the same 1,646 images. Lower is faster.</text>
+<text x="928" y="42" font-size="15" fill="#425972" font-weight="700" text-anchor="end">SG   /   04</text>
+<rect x="249" y="104" width="15" height="15" rx="3" fill="#2758b5"/>
+<text x="273" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">Before · 31fac32</text>
+<rect x="559" y="104" width="15" height="15" rx="3" fill="#087663"/>
+<text x="583" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">After · 021eef9</text>
+<rect x="24" y="136" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="180" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Mean</text>
+<rect x="249" y="151" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="151" width="267.845" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="166" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">486.99 ms</text>
+<rect x="249" y="179" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="179" width="223.284" height="17" rx="2" fill="#087663"/>
+<text x="919" y="194" font-size="18" fill="#087663" font-weight="700" text-anchor="end">405.97 ms</text>
+<rect x="24" y="212" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="256" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Median</text>
+<rect x="249" y="227" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="227" width="235.301" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="242" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">427.82 ms</text>
+<rect x="249" y="255" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="255" width="198.512" height="17" rx="2" fill="#087663"/>
+<text x="919" y="270" font-size="18" fill="#087663" font-weight="700" text-anchor="end">360.93 ms</text>
+<rect x="24" y="288" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="332" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">P95</text>
+<rect x="249" y="303" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="303" width="455.945" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="318" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">828.99 ms</text>
+<rect x="249" y="331" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="331" width="384.147" height="17" rx="2" fill="#087663"/>
+<text x="919" y="346" font-size="18" fill="#087663" font-weight="700" text-anchor="end">698.45 ms</text>
+<rect x="24" y="368" width="912" height="1" rx="0" fill="#cedce9"/>
+<text x="36" y="402" font-size="16" fill="#425972" font-weight="400" text-anchor="start">0–900 ms scale  /  One pass per version. Model initialization excluded. All predicted polygons identical.</text>
+</svg>

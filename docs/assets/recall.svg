@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, sans-serif">
+<title id="title">Recall by annotated category</title><desc id="desc">The fractions show matched targets out of all annotated targets at IoU 0.50. Phone WebPII · development 54.38%   776/1,427 ScreenLeak · public sample 66.67%   4/6. Email WebPII · development 80.85%   342/423 ScreenLeak · public sample 95.45%   21/22. Card WebPII · development 92.00%   69/75 ScreenLeak · public sample No targets 0–100% scale  /  A single phone changes ScreenLeak phone recall by 16.67 percentage points.</desc>
+<rect x="0" y="0" width="960" height="424" rx="16" fill="#f6f9fd"/>
+<rect x="28" y="25" width="5" height="52" rx="2" fill="#087663"/>
+<text x="48" y="44" font-size="26" fill="#112b46" font-weight="700" text-anchor="start">Recall by annotated category</text>
+<text x="48" y="75" font-size="17" fill="#425972" font-weight="400" text-anchor="start">The fractions show matched targets out of all annotated targets at IoU 0.50.</text>
+<text x="928" y="42" font-size="15" fill="#425972" font-weight="700" text-anchor="end">SG   /   02</text>
+<rect x="249" y="104" width="15" height="15" rx="3" fill="#2758b5"/>
+<text x="273" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">WebPII · development</text>
+<rect x="559" y="104" width="15" height="15" rx="3" fill="#087663"/>
+<text x="583" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">ScreenLeak · public sample</text>
+<rect x="24" y="136" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="180" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Phone</text>
+<rect x="249" y="151" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="151" width="269.181" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="166" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">54.38%   776/1,427</text>
+<rect x="249" y="179" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="179" width="330.017" height="17" rx="2" fill="#087663"/>
+<text x="919" y="194" font-size="18" fill="#087663" font-weight="700" text-anchor="end">66.67%   4/6</text>
+<rect x="24" y="212" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="256" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Email</text>
+<rect x="249" y="227" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="227" width="400.207" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="242" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">80.85%   342/423</text>
+<rect x="249" y="255" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="255" width="472.478" height="17" rx="2" fill="#087663"/>
+<text x="919" y="270" font-size="18" fill="#087663" font-weight="700" text-anchor="end">95.45%   21/22</text>
+<rect x="24" y="288" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="332" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Card</text>
+<rect x="249" y="303" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="303" width="455.4" height="17" rx="2" fill="#2758b5"/>
+<text x="919" y="318" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">92.00%   69/75</text>
+<text x="919" y="346" font-size="18" fill="#087663" font-weight="700" text-anchor="end">No targets</text>
+<rect x="24" y="368" width="912" height="1" rx="0" fill="#cedce9"/>
+<text x="36" y="402" font-size="16" fill="#425972" font-weight="400" text-anchor="start">0–100% scale  /  A single phone changes ScreenLeak phone recall by 16.67 percentage points.</text>
+</svg>

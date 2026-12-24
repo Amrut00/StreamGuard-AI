@@ -49,3 +49,7 @@ Recorded six matched CUDA runs, including missed short events, tracking losses, 
 Added [sequential replay, resource sampling and offline reporting](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) with separate warm-up, scan and playback measurements.
 
 Recorded 720p and 1080p CUDA delivery, CPU comparisons and the five-minute Smooth stability run. No changes to the frozen pipeline.
+
+## Phase 4.5 · Evaluation consolidation
+
+Added seven publication charts in `docs/assets/` for detection, recall, estimated foreground, matched latency, throughput, resources and exposure. Only aggregate measurements are included.

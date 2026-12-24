@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="424" viewBox="0 0 960 424" role="img" aria-labelledby="title desc" font-family="Segoe UI, Arial, sans-serif">
+<title id="title">Visible exposure in synthetic playback</title><desc id="desc">Each rate uses its own denominator. An event counts once if any displayed frame leaks ink. Sensitive releases Strict 0%   0/529 Smooth 0.374%   6/1,605. All releases Strict 0%   0/1,040 Smooth 0.189%   6/3,168. Displayed events Strict 0%   0/52 Smooth 9.26%   5/54 0–10% scale  /  Strict never displayed two events. Smooth exposed all three single-frame flashes.</desc>
+<rect x="0" y="0" width="960" height="424" rx="16" fill="#f6f9fd"/>
+<rect x="28" y="25" width="5" height="52" rx="2" fill="#087663"/>
+<text x="48" y="44" font-size="26" fill="#112b46" font-weight="700" text-anchor="start">Visible exposure in synthetic playback</text>
+<text x="48" y="75" font-size="17" fill="#425972" font-weight="400" text-anchor="start">Each rate uses its own denominator. An event counts once if any displayed frame leaks ink.</text>
+<text x="928" y="42" font-size="15" fill="#425972" font-weight="700" text-anchor="end">SG   /   07</text>
+<rect x="249" y="104" width="15" height="15" rx="3" fill="#2758b5"/>
+<text x="273" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">Strict</text>
+<rect x="559" y="104" width="15" height="15" rx="3" fill="#087663"/>
+<text x="583" y="117" font-size="17" fill="#112b46" font-weight="600" text-anchor="start">Smooth</text>
+<rect x="24" y="136" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="180" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Sensitive releases</text>
+<rect x="249" y="151" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<text x="919" y="166" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">0%   0/529</text>
+<rect x="249" y="179" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="179" width="18.513" height="17" rx="2" fill="#087663"/>
+<text x="919" y="194" font-size="18" fill="#087663" font-weight="700" text-anchor="end">0.374%   6/1,605</text>
+<rect x="24" y="212" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="256" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">All releases</text>
+<rect x="249" y="227" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<text x="919" y="242" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">0%   0/1,040</text>
+<rect x="249" y="255" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="255" width="9.356" height="17" rx="2" fill="#087663"/>
+<text x="919" y="270" font-size="18" fill="#087663" font-weight="700" text-anchor="end">0.189%   6/3,168</text>
+<rect x="24" y="288" width="912" height="1" rx="0" fill="#d7e2ed"/>
+<text x="36" y="332" font-size="18" fill="#112b46" font-weight="600" text-anchor="start">Displayed events</text>
+<rect x="249" y="303" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<text x="919" y="318" font-size="18" fill="#2758b5" font-weight="700" text-anchor="end">0%   0/52</text>
+<rect x="249" y="331" width="495" height="17" rx="3" fill="#e1e9f2"/>
+<rect x="249" y="331" width="458.37" height="17" rx="2" fill="#087663"/>
+<text x="919" y="346" font-size="18" fill="#087663" font-weight="700" text-anchor="end">9.26%   5/54</text>
+<rect x="24" y="368" width="912" height="1" rx="0" fill="#cedce9"/>
+<text x="36" y="402" font-size="16" fill="#425972" font-weight="400" text-anchor="start">0–10% scale  /  Strict never displayed two events. Smooth exposed all three single-frame flashes.</text>
+</svg>

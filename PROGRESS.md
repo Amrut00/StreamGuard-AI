@@ -300,3 +300,7 @@ Completed six matched CUDA runs and scored 4,208 releases offline. Verified thre
 The first harness missed one scan timing and twice fell behind input submission at 1080p Smooth. Preserved exploratory traces separately. Protocol 2 records completions at timeline publication and submits due inputs before another playback poll. Verified all 15 final traces, six SVG files and 107 tests without production changes.
 
 Verified the 12 CUDA trials, two CPU checks and five-minute run. The 64-slot queue stayed bounded, with a 10.1 MiB increase in mean process RAM from minute one to five. [Results, limitations and reproduction](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking). Stopped after Phase 4.4.
+
+## Phase 4.5 · Evidence audit
+
+Checked saved manifest identities, threshold counts, category totals, matched polygons, scan timings, video denominators and all 15 performance traces. Matched trials by configuration and repeat because report order differs from execution order. Rendered seven aggregate SVG charts from the recorded measurements. No inference, new capture or training was required.
