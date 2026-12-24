@@ -101,3 +101,7 @@ For later evaluation, count exact duplicates once and group related variants by 
 ## Video and temporal privacy
 
 [Phase 4.3](TEMPORAL.md) uses fictional pixel-labelled video and measured display intervals. Its foreground metrics are separate from screenshot box coverage.
+
+## Final performance and resources
+
+[Phase 4.4](PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) covers sequential mixed workloads, timing distributions, resource use, queue pressure and sustained playback.

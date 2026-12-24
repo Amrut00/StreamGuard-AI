@@ -20,8 +20,8 @@ Build a local Windows preview and learn practical computer vision engineering th
 | Phase 4.2.4 | OCR performance optimization | [Measured on CUDA](BENCHMARKS.md) |
 | Phase 4.2.5 | Re-evaluation and independent validation | [Public sample complete](evaluation/SCREENLEAK.md) |
 | Phase 4.3 | Video and temporal evaluation | [Matched replays complete](evaluation/TEMPORAL.md) |
-| Phase 4.4 | Performance benchmarking | Next |
-| Phase 4.5 | Consolidated evaluation report | Planned |
+| Phase 4.4 | Performance benchmarking | [Mixed and sustained runs complete](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) |
+| Phase 4.5 | Consolidated evaluation report | Next |
 | Phase 5 | Portfolio documentation and demonstration | Planned |
 | Future scope | OBS integration and NSFW detection | Unscheduled |
 

@@ -298,3 +298,5 @@ Completed six matched CUDA runs and scored 4,208 releases offline. Verified thre
 ## Phase 4.4 · Benchmark harness
 
 The first harness missed one scan timing and twice fell behind input submission at 1080p Smooth. Preserved exploratory traces separately. Protocol 2 records completions at timeline publication and submits due inputs before another playback poll. Verified all 15 final traces, six SVG files and 107 tests without production changes.
+
+Verified the 12 CUDA trials, two CPU checks and five-minute run. The 64-slot queue stayed bounded, with a 10.1 MiB increase in mean process RAM from minute one to five. [Results, limitations and reproduction](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking). Stopped after Phase 4.4.

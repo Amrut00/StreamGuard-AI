@@ -40,3 +40,7 @@ E1 and E2 remain open. [ScreenLeak](evaluation/SCREENLEAK.md) adds five sparse c
 ## Phase 4.3 · Temporal evidence
 
 [V1–V3 remain open](evaluation/TEMPORAL.md). Three Smooth rotation releases lost foreground pixels under propagated masks. All three single-frame flashes escaped Smooth OCR, while Strict omitted two. Strict averaged 9.85 releases/s with 3.97 visual changes/s. No live throughput or general safety claim follows from this synthetic replay.
+
+## Phase 4.4 · Performance limits
+
+[P1 and V3 remain open](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking). Dense scrolling reduced 720p CUDA Strict delivery to 3.08 FPS and Smooth to 17.33 FPS. Smooth hit its queue limit on 2,796 of 9,000 sustained samples. CPU Strict and Smooth recorded 6.03 and 3.57 seconds of freezes in separate 12-second trials. Verify real Windows capture separately before drawing live performance conclusions.

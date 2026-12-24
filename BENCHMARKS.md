@@ -159,3 +159,7 @@ The initial production baseline averaged 556.74 ms per web scan over two passes.
 ## Phase 4.3 · Temporal privacy
 
 [Matched evaluation](evaluation/TEMPORAL.md) on frozen 83820cd with the RTX 3060 Laptop GPU, 720p30, 10 Hz requested, two-second delay, three trials per mode. Strict exposed 0/529 sensitive releases and omitted 1,076 sensitive inputs. Smooth exposed 6/1,605 sensitive releases and omitted none. Unique FPS was 3.97 and 8.98 respectively. Many input panels were identical. This workload differs from earlier motion stress tests.
+
+## Phase 4.4 · Final performance
+
+[Mixed synthetic replay](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) on 83820cd, RTX 3060 Laptop GPU, 30 FPS input, 10 Hz requested OCR and two-second delay. CUDA Strict/Smooth released 7.08/25.58 FPS at 720p and 6.00/20.06 at 1080p. Single 720p CPU trials released 1.42/21.00 FPS with freezes. The five-minute 720p CUDA Smooth run released 26.83 FPS, 19.23 visually unique, with 950 skipped inputs. Workload differs from Phase 4.3.
