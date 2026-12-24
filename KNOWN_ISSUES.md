@@ -44,3 +44,7 @@ E1 and E2 remain open. [ScreenLeak](evaluation/SCREENLEAK.md) adds five sparse c
 ## Phase 4.4 · Performance limits
 
 [P1 and V3 remain open](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking). Dense scrolling reduced 720p CUDA Strict delivery to 3.08 FPS and Smooth to 17.33 FPS. Smooth hit its queue limit on 2,796 of 9,000 sustained samples. CPU Strict and Smooth recorded 6.03 and 3.57 seconds of freezes in separate 12-second trials. Verify real Windows capture separately before drawing live performance conclusions.
+
+## Phase 4.5 · Interpretation
+
+The [consolidated report](evaluation/RESULTS.md) retains the open privacy, throughput and validation risks. P1’s earlier CPU smoke check is supplemented by two short Phase 4.4 CPU trials. Those single runs do not establish sustained CPU performance. No issue was closed by consolidation.

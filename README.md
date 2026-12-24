@@ -4,7 +4,7 @@
 
 StreamGuard AI previews a selected Windows application and hides sensitive text locally. It combines Windows Graphics Capture, RapidOCR, ONNX Runtime and OpenCV. No cloud OCR service or recording is required.
 
-**Phase 4.4 · [Performance and resource benchmarks](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking). Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
+**Phase 4.5 · [Consolidated evaluation report](evaluation/RESULTS.md). Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
 
 For local playback demos, 720p CUDA Smooth delivered 30 FPS on synthetic motion and 17.33 FPS on dense scrolling pages. In [temporal testing](evaluation/TEMPORAL.md), Smooth exposed all three single-frame flashes. Strict displayed only one of those flashes and masked it. See also the [independent screenshot validation](evaluation/SCREENLEAK.md).
 
@@ -75,4 +75,4 @@ The replays use generated images. Their results do not establish live privacy ac
 
 The [WebPII development comparison](BENCHMARKS.md) found full estimated foreground coverage for the remaining six missed emails, four partial emails and five missed phones. Localization F1 at IoU 0.50 rose from 59.53% to 61.65%. Scan latency increased. The foreground estimate measures contrast inside annotated boxes. It cannot establish legibility, independent accuracy or live privacy. Explicit username declarations have synthetic tests only.
 
-The [matched performance comparison](evaluation/PERFORMANCE.md) measured a mean CUDA scan time of 405.97 ms versus 486.99 ms with identical polygons on 1,646 images. Short flashes still escaped masking in Smooth mode. The [roadmap](PROJECT_PLAN.md) continues with the consolidated evaluation report. See [known issues](KNOWN_ISSUES.md) for unresolved risks and the [changelog](CHANGELOG.md) for completed milestones.
+The [matched performance comparison](evaluation/PERFORMANCE.md) measured a mean CUDA scan time of 405.97 ms versus 486.99 ms with identical polygons on 1,646 images. See the [roadmap](PROJECT_PLAN.md), [known issues](KNOWN_ISSUES.md) and [changelog](CHANGELOG.md).

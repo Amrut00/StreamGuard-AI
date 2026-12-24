@@ -163,3 +163,7 @@ The initial production baseline averaged 556.74 ms per web scan over two passes.
 ## Phase 4.4 · Final performance
 
 [Mixed synthetic replay](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) on 83820cd, RTX 3060 Laptop GPU, 30 FPS input, 10 Hz requested OCR and two-second delay. CUDA Strict/Smooth released 7.08/25.58 FPS at 720p and 6.00/20.06 at 1080p. Single 720p CPU trials released 1.42/21.00 FPS with freezes. The five-minute 720p CUDA Smooth run released 26.83 FPS, 19.23 visually unique, with 950 skipped inputs. Workload differs from Phase 4.3.
+
+## Phase 4.5 · Consolidation audit
+
+[Final report](evaluation/RESULTS.md). No new measurements. The WebPII baseline F1 of 62.00% belongs to the original rules and 61.65% to the frozen revision. Use the matched 486.99 → 405.97 ms comparison for the OCR optimization. The 644.26 ms run overlapped diagnostics. Phase 4.3 and 4.4 unique FPS differ with scene composition, and the initial 4.4 harness attempts are excluded from final rates.

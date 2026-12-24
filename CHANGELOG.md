@@ -53,3 +53,5 @@ Recorded 720p and 1080p CUDA delivery, CPU comparisons and the five-minute Smoot
 ## Phase 4.5 · Evaluation consolidation
 
 Added seven publication charts in `docs/assets/` for detection, recall, estimated foreground, matched latency, throughput, resources and exposure. Only aggregate measurements are included.
+
+Published the [consolidated evaluation report](evaluation/RESULTS.md) and linked it from the project overview. Preserved earlier measurements and documented differences between protocols.

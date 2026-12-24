@@ -304,3 +304,5 @@ Verified the 12 CUDA trials, two CPU checks and five-minute run. The 64-slot que
 ## Phase 4.5 · Evidence audit
 
 Checked saved manifest identities, threshold counts, category totals, matched polygons, scan timings, video denominators and all 15 performance traces. Matched trials by configuration and repeat because report order differs from execution order. Rendered seven aggregate SVG charts from the recorded measurements. No inference, new capture or training was required.
+
+[Consolidated results](evaluation/RESULTS.md) link the frozen configuration, comparison protocols and limitations. The two regression suites passed (88 application and 19 evaluation tests). Production remains at 83820cd. Phase 5 has not started.

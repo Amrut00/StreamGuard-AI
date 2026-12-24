@@ -1,5 +1,7 @@
 # WebPII preparation and evaluation
 
+Start with the [consolidated evaluation report](RESULTS.md) for final results, interpretation and links to each protocol.
+
 See [Phase 4.2.4 performance](PERFORMANCE.md) for stage profiling, measured runs, polygon comparisons and synthetic playback.
 
 For the Phase 4.2.3 comparison use [named runs and paired replay](ACCURACY.md). The original data, annotations and scoring remain fixed. Follow the [failure analysis](FAILURES.md) for exposure estimates and limitations.
