@@ -7,7 +7,13 @@
 
 ## Current milestone
 
-Phase 4.2.2 is complete against `f78c3c2`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+Phase 4.2.3 builds on `c48aaee`. Strict remains the default with privacy enabled. Both previews are experimental and unsafe for broadcasting.
+
+### Phase 4.2.3 — Remaining detection and masking improvements
+
+The 38 extent failures included 35 already protected estimates and three partial emails. A fourth partial email passed IoU 0.50. Replaying the affected layouts showed merged and split OCR lines, shifted character starts and six missing second lines. Recognition of isolated native crops succeeded where whole-line readings failed. The [email recovery module](streamguard/email_recovery.py) reuses the configured recognizer with at most four candidate crops in one batch. The detector, thresholds, padding and playback modes remain unchanged.
+
+The five remaining phones shared an explicit linking verb after the field label. The rule now accepts it even when OCR joins it to “number”. UserID matching includes explicit username assignments and first-person declarations with handle-like values. [Fictional regression tests](tests/test_email_recovery.py) check geometry, gating, ambiguous readings, field wording and category controls. All 85 project and seven evaluation tests passed.
 
 ### Phase 4.2.2 — Contextual phone fields and partial numbers
 

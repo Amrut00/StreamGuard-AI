@@ -29,6 +29,10 @@ The matcher joins nearby boxes on a line and handles common separators and some 
 
 ### Context and editing
 
+Phase 4.2.3 accepts `User ID: demo_user123`, `Username = demo_user123` and first-person declarations such as `My username is demo_user123`. In conversational declarations plain alphabetic words remain ambiguous and are skipped. The `userid` category controls both forms. Phone cues can end in “number is”.
+
+When the native long side reaches 1.5 times the detector limit, a nearby email cue can trigger one extra recognition batch of at most four isolated words. This uses the existing model and confidence setting. It looks for horizontal text separated by whitespace on a fairly uniform background. A complete email reading can restore missing characters and align the mask vertically to the measured line. Unconfirmed crops leave existing masks alone. Tiny, tilted or textured text can still be missed.
+
 Phase 4.2.2 also checks numeric OCR boxes against the nearest aligned label on the left or above. Try `Phone number` on one line and `2025550147` just below it, then repeat with `Order ID`. A phone field can qualify from the first recognized digit. A plus sign, parenthesis or help link alone does not qualify as a partial number. The separate first-stroke check beside an isolated label can still hide unrecognized marks.
 
 The smaller text height sets the distance scale. The gap can be up to four heights to the left or 1.5 heights above, with left edges within 1.25 heights for stacked fields. Immediate row labels take priority. Competing identifiers and statistics suppress ambiguous domestic matches. Complete international patterns remain independent. Either phone category enables contextual fields, as the label alone does not identify a country. Disable both to turn off phone matching. Missing labels, unusual spacing, fragmented values and competing headings can still lead to incorrect decisions.

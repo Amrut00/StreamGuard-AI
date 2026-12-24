@@ -17,9 +17,11 @@ EMAIL = re.compile(
     r"[\w-]+(?:\s*\.\s*[\w-]+)*\s*\.\s*[a-z]{2,24}\b",
     re.I,
 )
-USER_ID = re.compile(r"\buser[\s_-]*[i1l]d\s*[:=]\s*([\w.-]+)", re.I)
+USER_LABEL = r"user[\s_-]*(?:[i1l]d|name)"
+USER_ID = re.compile(
+    rf"\b(?:{USER_LABEL}\s*[:=]|my\s+{USER_LABEL}\s+is\b\s*[:=]?)\s*([\w.-]+)", re.I)
 # OCR may omit the space after a sentence period. Keep offsets unchanged.
-FIELD_BREAK = re.compile(r"\.(?=\s*(?:user[\s_-]*[i1l]d|phone|mobile|contact|e?mail|card|pan)\s*[:=])", re.I)
+FIELD_BREAK = re.compile(rf"\.(?=\s*(?:{USER_LABEL}|phone|mobile|contact|e?mail|card|pan)\s*[:=])", re.I)
 PAN = re.compile(r"(?<!\w)[A-Z]{5}[ -]*[0-9OI]{4}[ -]*[A-Z](?!\w)", re.I)
 NUMBER = re.compile(r"(?<!\w)\+?\s*\(?[0-9OI](?:[ ().-]*[0-9OI]){7,18}(?!\w)", re.I)
 FIELD = re.compile(
@@ -39,7 +41,8 @@ PHONE_LABEL = re.compile(
     r"(?:your|my|primary|home|work|business|personal|alternate|billing|contact|edit|new)?\s*"
     r"(?:(?:mobile|cell|contact|daytime|evening)\s*)?"
     r"(?:phone|mobile|cell|tel(?:ephone)?|ph|contact|whats\s*app|mob)\.?"
-    r"\s*(?:number|no\.?|num|#)?[\s*:=.-]*(?:\([^()\d]*\))?[\s*:=.-]*", re.I)
+    r"(?:\s*(?:number|no\.?|num|#)(?:\s*is\b)?|\s+is\b)?"
+    r"[\s*:=.-]*(?:\([^()\d]*\))?[\s*:=.-]*", re.I)
 DATE_OR_TIME = re.compile(
     r"(?:\d{1,2}:\d{2}|\d{4}[-./]\d{2}[-./]\d{2}|\d{1,2}[-./]\d{1,2}[-./]\d{4})\b")
 
@@ -105,6 +108,12 @@ def spans(text, words=(), categories=CATEGORIES, threshold=4, boundaries=(), non
     if "userid" in categories:
         for match in USER_ID.finditer(text):
             value = match.group(1).rstrip(".")
+            # A conversational claim needs a handle-like token. Plain words
+            # in "my username is missing" do not identify a private value.
+            if not re.search(r"[^\W_]", value):
+                continue
+            if re.match(r"my\s", match.group(), re.I) and value.isalpha():
+                continue
             if value:
                 yield match.start(1), match.start(1) + len(value)
     # An @ after a plausible local part or a dialling prefix gives evidence

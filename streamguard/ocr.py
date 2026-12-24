@@ -5,6 +5,7 @@ from time import perf_counter
 
 import cv2
 
+from streamguard.email_recovery import recover_emails
 from streamguard.geometry import Quad
 from streamguard.privacy import Edits, detect
 from streamguard.recognition import CachedRecognizer
@@ -50,6 +51,7 @@ def engine(device: str = "auto", side: int = 1280, cache: bool = True):
             return engine("cpu", side, cache)
         raise
     model.provider = "CUDA" if cuda else "CPU"
+    model.detector_side = side
     # RapidOCR 3.6 otherwise substitutes its own size buckets in max mode.
     # Resize only the detector tensor so recognition crops keep native pixels.
     op = model.text_det.get_preprocess(side)
@@ -84,6 +86,10 @@ def scan(model, native, confidence, words, categories, threshold=4, edits=None):
             if i < len(alignment):
                 chars[box] = alignment[i]
     boxes = detect(rows, words, categories, chars, native, threshold, edits)
+    # Small, closely spaced lines can disappear at detector resolution.
+    if ("email" in categories and isinstance(getattr(model, "detector_side", None), int)
+            and max(image.shape[:2]) >= 1.5 * model.detector_side):
+        boxes = recover_emails(image, rows, boxes, model.text_rec, confidence)
     ms = (perf_counter() - start) * 1000
     prep = (prepared - start) * 1000
     det, rec = (stages[0] or 0) * 1000, (stages[-1] or 0) * 1000
