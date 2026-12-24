@@ -178,3 +178,7 @@ def main() -> None:
         profile(args.device)
     else:
         replay(args.mode, args.device, args.stress)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

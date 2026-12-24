@@ -97,3 +97,7 @@ def main() -> None:
     args = parser.parse_args()
     measure(args.device)
     replay(args.device, args.ocr_hz, 2)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,6 +1,6 @@
 # Phase 4.2.4 · Reproduce the OCR comparison
 
-Use the pinned project environment, existing local WebPII files and [accuracy protocol](ACCURACY.md). Run each step separately from the repository root. Stop on an error. Choose fresh output names for subsequent runs. Do not run other benchmarks or diagnostics during timing. [Historical results](../BENCHMARKS.md) retain the original measurements.
+Use the pinned project environment, existing local WebPII files and [accuracy protocol](ACCURACY.md). Run each step separately from the repository root. Stop on an error. Choose fresh output names for subsequent runs. Do not run other benchmarks or diagnostics during timing. [Historical results](BENCHMARKS.md) retain the original measurements.
 
 ## Fixed experiments
 
@@ -45,7 +45,7 @@ foreach ($version in 'before','after','after','before') {
         if ($version -eq 'before') {
             & $py -c ($base + "from benchmarks.video_benchmark import main;main()") --mode $mode --device cuda --ocr-hz 10
         } else {
-            & $py video_benchmark.py --mode $mode --device cuda --ocr-hz 10
+            & $py -m benchmarks.video_benchmark --mode $mode --device cuda --ocr-hz 10
         }
     }
 }

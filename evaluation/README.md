@@ -6,7 +6,7 @@ See [Phase 4.2.4 performance](PERFORMANCE.md) for stage profiling, measured runs
 
 For the Phase 4.2.3 comparison use [named runs and paired replay](ACCURACY.md). The original data, annotations and scoring remain fixed. Follow the [failure analysis](FAILURES.md) for exposure estimates and limitations.
 
-The [benchmark register](../BENCHMARKS.md) identifies the frozen manifest and evaluation checkpoints. Keep the original test rows and review decisions fixed for matched comparisons. Prepare any revised dataset under a separate version and record its digest. Existing users with the verified local manifest can skip downloading and preparation.
+The [benchmark register](BENCHMARKS.md) identifies the frozen manifest and evaluation checkpoints. Keep the original test rows and review decisions fixed for matched comparisons. Prepare any revised dataset under a separate version and record its digest. Existing users with the verified local manifest can skip downloading and preparation.
 
 See [Phase 4.2.1 failure analysis](FAILURES.md) for the diagnostic replay, estimated foreground coverage, causes and limitations.
 

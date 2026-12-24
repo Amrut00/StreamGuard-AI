@@ -1,6 +1,6 @@
 # StreamGuard AI · Evaluation results
 
-**Phase 4.5** · Frozen production `83820cd` · [Benchmark history](../BENCHMARKS.md) · [Open issues](../KNOWN_ISSUES.md)
+Production revision `83820cd` · [Benchmark history](BENCHMARKS.md)
 
 ## Executive summary
 
@@ -138,4 +138,4 @@ To reproduce measurements separately, use fresh output names and run one protoco
 
 ## Conclusions and priorities
 
-The main privacy risks are unsampled transitions, motion at mask boundaries and missing OCR regions. Prioritize independent glyph annotations and harder negative screens, then test fast motion, occlusion and dense interfaces on live Windows capture. Investigate recognition cost and queue pressure while preserving inspection guarantees. The [issue register](../KNOWN_ISSUES.md) tracks remaining evidence gaps, including natural-language usernames and longer sessions.
+The main privacy risks are unsampled transitions, motion at mask boundaries and missing OCR regions. Prioritize independent glyph annotations and harder negative screens, then test fast motion, occlusion and dense interfaces on live Windows capture. Investigate recognition cost and queue pressure while preserving inspection guarantees. Natural-language usernames and longer live sessions still need independent testing.

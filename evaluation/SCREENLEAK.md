@@ -27,7 +27,7 @@ The first command downloads only the pinned sample and repository tree if absent
 
 ## Independent results
 
-Protocol commit 24fbb8e. CUDA detector and recognizer on the [development laptop](../PROJECT_PLAN.md). All 30 images succeeded. P/R/F1 are percentages. Category columns give recall with matched counts.
+Protocol commit 24fbb8e. CUDA detector and recognizer on the [test system](RESULTS.md#objectives-and-setup). All 30 images succeeded. P/R/F1 are percentages. Category columns give recall with matched counts.
 
 | IoU | TP / FP / FN | Precision | Recall | F1 | Email | Phone | WebPII P / R / F1 |
 |---|---|---:|---:|---:|---|---|---|

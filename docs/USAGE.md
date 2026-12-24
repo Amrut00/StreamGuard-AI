@@ -20,7 +20,7 @@ if (-not (Test-Path privacy.json)) { Copy-Item config\privacy.example.json priva
 
 ```powershell
 .\.venv\Scripts\python.exe preview.py --window "Notepad" --privacy --config privacy.json --resolution 720p
-.\.venv\Scripts\python.exe evaluate_ocr.py
+.\.venv\Scripts\python.exe -m benchmarks.evaluate_ocr
 ```
 
 Each region uses fractions of the captured width and height in left, top, right, bottom order. The example covers the upper-right quarter of the first 12% of the window. Fixed masks apply whenever the file is supplied, even with `--no-privacy`. The config is read once. Omit categories to enable all or remove entries to disable them. Padding uses native pixels around detected boxes. Confidence ranges from 0 to 1. Higher thresholds can miss more text.
@@ -29,15 +29,15 @@ The matcher joins nearby boxes on a line and handles common separators and some 
 
 ### Context and editing
 
-Phase 4.2.3 accepts `User ID: demo_user123`, `Username = demo_user123` and first-person declarations such as `My username is demo_user123`. In conversational declarations plain alphabetic words remain ambiguous and are skipped. The `userid` category controls both forms. Phone cues can end in “number is”.
+The username matcher accepts `User ID: demo_user123`, `Username = demo_user123` and first-person declarations such as `My username is demo_user123`. In conversational declarations plain alphabetic words remain ambiguous and are skipped. The `userid` category controls both forms. Phone cues can end in “number is”.
 
 When the native long side reaches 1.5 times the detector limit, a nearby email cue can trigger one extra recognition batch of at most four isolated words. This uses the existing model and confidence setting. It looks for horizontal text separated by whitespace on a fairly uniform background. A complete email reading can restore missing characters and align the mask vertically to the measured line. Unconfirmed crops leave existing masks alone. Tiny, tilted or textured text can still be missed.
 
-Phase 4.2.2 also checks numeric OCR boxes against the nearest aligned label on the left or above. Try `Phone number` on one line and `2025550147` just below it, then repeat with `Order ID`. A phone field can qualify from the first recognized digit. A plus sign, parenthesis or help link alone does not qualify as a partial number. The separate first-stroke check beside an isolated label can still hide unrecognized marks.
+The phone matcher checks numeric OCR boxes against the nearest aligned label on the left or above. Try `Phone number` on one line and `2025550147` just below it, then repeat with `Order ID`. A phone field can qualify from the first recognized digit. A plus sign, parenthesis or help link alone does not qualify as a partial number. The separate first-stroke check beside an isolated label can still hide unrecognized marks.
 
 The smaller text height sets the distance scale. The gap can be up to four heights to the left or 1.5 heights above, with left edges within 1.25 heights for stacked fields. Immediate row labels take priority. Competing identifiers and statistics suppress ambiguous domestic matches. Complete international patterns remain independent. Either phone category enables contextual fields, as the label alone does not identify a country. Disable both to turn off phone matching. Missing labels, unusual spacing, fragmented values and competing headings can still lead to incorrect decisions.
 
-Phase 2.4.1 masks separate values even when OCR returns one box for a whole sentence. Each match has its own start and end character. A doubtful boundary expands to nearby reliable characters. Missing or inconsistent character positions can still require covering the whole box. Padding can cover adjacent punctuation or touch a label.
+StreamGuard masks separate values even when OCR returns one box for a whole sentence. Each match has its own start and end character. A doubtful boundary expands to nearby reliable characters. Missing or inconsistent character positions can still require covering the whole box. Padding can cover adjacent punctuation or touch a label.
 
 The new `userid` category covers explicitly labelled usernames such as `UserID: demo_user123` and `User ID = demo.user`. Add it to existing category lists or omit the list to enable all categories.
 
@@ -81,38 +81,38 @@ Use a single window containing fictional content. These examples keep the two-se
 
 ### Test local inference and replay
 
-Run the Phase 2.4 replay with `--stress` for long pauses, phone extensions, fast motion, occlusion, a short email flash and HUD controls. Omit that option for the original Phase 2.3 scenarios. The profiler uses dense chat in both cases. Use `--device cpu` for CPU execution. See [the progress log](../PROGRESS.md) for metrics and limitations.
+Run the privacy replay with `--stress` for long pauses, phone extensions, fast motion, occlusion, a short email flash and HUD controls. Omit that option for the original scenarios. The profiler uses dense chat in both cases. Use `--device cpu` for CPU execution. See [benchmark history](../evaluation/BENCHMARKS.md) for metrics and limitations.
 
 ```powershell
-.\.venv\Scripts\python.exe benchmark_privacy.py --mode strict --stress
-.\.venv\Scripts\python.exe benchmark_privacy.py --mode smooth --stress
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_privacy --mode strict --stress
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_privacy --mode smooth --stress
 ```
 
 `tests/test_context.py` checks contextual scoring, edits, occlusion, scene boundaries and the limits of sampled detection.
 
-`streamguard/geometry.py` keeps the four corners of each line and maps sensitive substrings back to the screen. `benchmark_privacy.py` generates and scores the replay. `tests/test_precision.py` covers angled masks, editing, scene changes, ordinary text and exact-crop caching.
+`streamguard/geometry.py` keeps the four corners of each line and maps sensitive substrings back to the screen. `benchmarks/benchmark_privacy.py` generates and scores the replay. `tests/test_precision.py` covers angled masks, editing, scene changes, ordinary text and exact-crop caching.
 
 ```powershell
-.\.venv\Scripts\python.exe benchmark_privacy.py --mode profile
-.\.venv\Scripts\python.exe benchmark_privacy.py --mode strict
-.\.venv\Scripts\python.exe benchmark_privacy.py --mode smooth
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_privacy --mode profile
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_privacy --mode strict
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_privacy --mode smooth
 ```
 
 Compare modes with a synthetic 720p browser scene, scrolling text, moving phone number, cuts and three-frame flashes. The profiler compares detector limits, batch sizes and recognition caching.
 
 ```powershell
-.\.venv\Scripts\python.exe video_benchmark.py --mode profile
-.\.venv\Scripts\python.exe video_benchmark.py --mode strict
-.\.venv\Scripts\python.exe video_benchmark.py --mode smooth
+.\.venv\Scripts\python.exe -m benchmarks.video_benchmark --mode profile
+.\.venv\Scripts\python.exe -m benchmarks.video_benchmark --mode strict
+.\.venv\Scripts\python.exe -m benchmarks.video_benchmark --mode smooth
 ```
 
 ```powershell
-.\.venv\Scripts\python.exe benchmark_ocr.py --device cpu
-.\.venv\Scripts\python.exe benchmark_ocr.py --device cuda
-.\.venv\Scripts\python.exe benchmark_ocr.py --device cuda --ocr-hz 15
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_ocr --device cpu
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_ocr --device cuda
+.\.venv\Scripts\python.exe -m benchmarks.benchmark_ocr --device cuda --ocr-hz 15
 ```
 
-`evaluate_ocr.py` checks fictional rows. `benchmark_ocr.py` runs six identical-input comparisons and a 12-second synthetic scrolling replay at 30 input FPS. It reports fresh rendered frames without a GUI, detected rows, uncovered pixels, timing and resource samples. GPU usage includes other applications. See [measurements and caveats](../PROGRESS.md).
+`benchmarks/evaluate_ocr.py` checks fictional rows. `benchmarks/benchmark_ocr.py` runs six identical-input comparisons and a 12-second synthetic scrolling replay at 30 input FPS. It reports fresh rendered frames without a GUI, detected rows, uncovered pixels, timing and resource samples. GPU usage includes other applications. See [measurements and caveats](../evaluation/BENCHMARKS.md).
 
 `streamguard/ocr.py` runs the worker, `streamguard/timeline.py` synchronizes snapshots and `streamguard/privacy.py` matches and masks text. The privacy and timeline tests exercise failure handling and delayed output.
 
@@ -150,4 +150,4 @@ Capture keeps the most recent original BGRA pixels in memory. Only the separate 
 
 Capturing one window keeps the preview out of ordinary overlapping windows. A source that already mirrors the desktop can still recurse. Minimized or protected apps may freeze or appear black. Restore the app or choose another window. If no first frame arrives within five seconds of starting capture, the preview exits.
 
-See [project plan](../PROJECT_PLAN.md) and [progress](../PROGRESS.md).
+See the [evaluation report](../evaluation/RESULTS.md) and [project history](../PROGRESS.md).

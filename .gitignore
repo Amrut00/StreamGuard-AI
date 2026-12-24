@@ -102,3 +102,11 @@ models/
 *.log
 Thumbs.db
 .DS_Store
+
+# Private workspace notes
+/AGENTS.md
+/PROJECT_PLAN.md
+/KNOWN_ISSUES.md
+/CHANGELOG.md
+/.codex/
+/.local/

@@ -1,6 +1,6 @@
 # StreamGuard AI benchmark history
 
-Append new measurements in run order. Preserve previous entries and linked reports. Record the code revision, dataset revision and selection, hardware, environment, configuration, timing boundaries, sample counts, failures, results and limitations. Compare matched workloads only. Record regressions and identify any correction as a new entry.
+These runs used different workloads. Compare results within matched runs only.
 
 ## Historical development runs
 
@@ -11,14 +11,14 @@ Append new measurements in run order. Preserve previous entries and linked repor
 | 2.3 → 2.4 | Matched 360-frame stress replay on CUDA at 720p, 6 Hz, 2 s delay | Strict 5.75 → 4.92 FPS, Smooth 30.00 → 28.08 FPS | Throughput regressed. Exposed releases fell from 22/69 to 1/59 and 134/360 to 18/337 respectively. |
 | 2.4 → 2.4.1 | Matched 1,800 × 280 synthetic line replay, CUDA, six-pixel padding | Exposed releases fell from 30/47 to 1/47 Strict and 37/58 to 1/58 Smooth | The earlier version lacked UserID support. These brief runs do not establish live FPS. |
 
-[Original development log](PROGRESS.md) retains the hardware notes, exact protocols, earlier comparisons and negative findings.
+See [project history](../PROGRESS.md) for the design changes behind these measurements.
 
 ## Frozen reference before Phase 4.2.2
 
 The application baseline is `3513e87`. Dataset tooling is `4f0ed44`, scoring is `087abf8` and diagnostics are `cc1fbc3`. The combined checkpoint contains the same application code. These IDs identify the committed implementations of the earlier local experiments.
 
 - **Environment.** Windows x64, Python 3.13.2, Core i7-12700H, 16 GB RAM, RTX 3060 Laptop GPU with 6 GB VRAM, CUDA Toolkit 12.8 and cuDNN 9.10.2.21. RapidOCR 3.6.0 with ONNX Runtime GPU 1.24.4. Both OCR sessions used CUDA.
-- **Dataset.** [WebPII preparation](evaluation/README.md) at revision `cdf0550c6c11b111590a0014295ec7361e734b39`. Full eligible test manifest SHA-256 `79e4d01a8aa58d3b5abbfa0887a3924e805defc9eb5fcb6a1a566179945b4ea0`. There are 1,646 independent scans from 551 related source pages, 1,925 supported boxes and 52 reviewed negatives from three Amazon layouts.
+- **Dataset.** [WebPII preparation](README.md) at revision `cdf0550c6c11b111590a0014295ec7361e734b39`. Full eligible test manifest SHA-256 `79e4d01a8aa58d3b5abbfa0887a3924e805defc9eb5fcb6a1a566179945b4ea0`. There are 1,646 independent scans from 551 related source pages, 1,925 supported boxes and 52 reviewed negatives from three Amazon layouts.
 - **Settings.** Native screenshots, 1,280 detector limit, confidence 0.5, context threshold 4, default categories, no custom keywords or fixed regions, six pixels of mask padding. No cross-image cache, tracking or editing history. Independent images cannot measure temporal safety.
 
 ### Phase 4.2 · Official localization and coverage
@@ -34,11 +34,11 @@ The application baseline is `3513e87`. Dataset tooling is `4f0ed44`, scoring is 
 | Mean / P95 scan latency | 556.79 / 941.45 ms |
 | Mean processing per image / total evaluation | 560.37 ms / 972.24 s |
 
-[Official protocol and full threshold tables](evaluation/ACCURACY.md) use one-to-one unpadded polygon matching and padded mask unions. Model construction is excluded from scan latency. Predictions do not carry category labels.
+[Official protocol and full threshold tables](ACCURACY.md) use one-to-one unpadded polygon matching and padded mask unions. Model construction is excluded from scan latency. Predictions do not carry category labels.
 
 ### Phase 4.2.1 · Diagnostic study
 
-[Failure report](evaluation/FAILURES.md) reproduced all 854 replayed polygon sets. Contrast-based foreground estimates found 1,607 fully covered, four partially covered and 314 completely uncovered values. Pooled foreground coverage was 87.67%. These estimates use an independent contrast map inside annotated boxes and cannot prove privacy or replace official IoU scores.
+[Failure report](FAILURES.md) reproduced all 854 replayed polygon sets. Contrast-based foreground estimates found 1,607 fully covered, four partially covered and 314 completely uncovered values. Pooled foreground coverage was 87.67%. These estimates use an independent contrast map inside annotated boxes and cannot prove privacy or replace official IoU scores.
 
 A seeded 128-image subset averaged 567.12 ms in the original run and 635.51 ms during instrumented replay. Recognition consumed 416.50 ms (65.5%) of replay scan time. Different runtime load and instrumentation prevent attributing this difference to an application change.
 
@@ -48,7 +48,7 @@ The original predictions SHA-256 is `ffe827a8d26ecd1089117dcf2007a4b6990edf141f5
 
 ## 2026-12-23 · Phase 4.2.2 matched development run
 
-Baseline `f78c3c2` → production rules `fdd7301`. The WebPII failures informed these changes. This comparison measures development-set behavior only. Same pinned manifest, hardware, CUDA providers, production defaults, six-pixel padding, [matching protocol](evaluation/ACCURACY.md) and [foreground estimate](evaluation/FAILURES.md) as above. Both runs processed all 1,646 images without errors. New outputs are local under `outputs/webpii-4.2.2/`. Predictions SHA-256 `ffeee5c0aed5cdb7ffa7058ee32f309748508a298e7f3088e5218b0ce8c8f2e5`.
+Baseline `f78c3c2` → production rules `fdd7301`. The WebPII failures informed these changes. This comparison measures development-set behavior only. Same pinned manifest, hardware, CUDA providers, production defaults, six-pixel padding, [matching protocol](ACCURACY.md) and [foreground estimate](FAILURES.md) as above. Both runs processed all 1,646 images without errors. New outputs are local under `outputs/webpii-4.2.2/`. Predictions SHA-256 `ffeee5c0aed5cdb7ffa7058ee32f309748508a298e7f3088e5218b0ce8c8f2e5`.
 
 | IoU | TP / FP / FN after | Micro precision before → after | Recall | F1 | Phone recall | Email recall | Card recall |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -97,13 +97,13 @@ Compared production `99b0e31` with `c48aaee` on the pinned WebPII selection, Win
 | Mean / P95 scan latency | 500.46 / 847.17 ms | 506.39 / 901.91 ms |
 | Mean processing / total evaluation | 503.69 ms / 871.20 s | 509.67 ms / 884.25 s |
 
-The [paired check](evaluation/FAILURES.md) found 15 newly fully covered estimates, zero coverage regressions, 44 new primary matches and none lost. Mean scan time rose by 5.93 ms and P95 rose by 54.74 ms. Contrast estimates can omit real glyphs. The same correlated pages informed development, with only 52 reviewed negatives from three layouts. Independent testing, username data and video validation remain outstanding.
+The [paired check](FAILURES.md) found 15 newly fully covered estimates, zero coverage regressions, 44 new primary matches and none lost. Mean scan time rose by 5.93 ms and P95 rose by 54.74 ms. Contrast estimates can omit real glyphs. The same correlated pages informed development, with only 52 reviewed negatives from three layouts. Independent testing, username data and video validation remain outstanding.
 
-[Reproduction](evaluation/ACCURACY.md) uses isolated output directories. Prediction SHA-256 for `webpii-4.2.2-isolated` is `f5cdf63c486cc88d15e884cc991d3610893a99d26491a3bd463d2c69e6c4ebca`. For `webpii-4.2.3` it is `83f8a627b49887b604ab837a7292c5b5a3c0c74c8e1aaf632cfaa464e9c3e1d1`.
+[Reproduction](ACCURACY.md) uses isolated output directories. Prediction SHA-256 for `webpii-4.2.2-isolated` is `f5cdf63c486cc88d15e884cc991d3610893a99d26491a3bd463d2c69e6c4ebca`. For `webpii-4.2.3` it is `83f8a627b49887b604ab837a7292c5b5a3c0c74c8e1aaf632cfaa464e9c3e1d1`.
 
 ## 2026-12-24 · Phase 4.2.4 OCR performance
 
-Compared `31fac32` with `021eef9` on the hardware and pinned WebPII manifest above. Both CUDA sessions used the same models and preprocessing. The baseline ran first from a local Git archive. Each full pass ran once in a fresh process with identical resource sampling and no parallel diagnostics. The [commands and profiling protocol](evaluation/PERFORMANCE.md) describe the separate repeated subset and video trials.
+Compared `31fac32` with `021eef9` on the hardware and pinned WebPII manifest above. Both CUDA sessions used the same models and preprocessing. The baseline ran first from a local Git archive. Each full pass ran once in a fresh process with identical resource sampling and no parallel diagnostics. The [commands and profiling protocol](PERFORMANCE.md) describe the separate repeated subset and video trials.
 
 | WebPII | Fresh baseline | Optimized |
 | --- | ---: | ---: |
@@ -134,7 +134,7 @@ Smooth exposed three of 24 flash releases in each version (0.5% of all releases)
 
 ### Repeated stage measurements
 
-Mean milliseconds per scan over two warmed passes of the fixed [profile](evaluation/profile_ocr.py). Fresh-process sparse first scans were 424.26 and 429.84 ms respectively. Cold-start measurements vary. Cache hit rates include duplicate crops inside a batch. Rendering and motion matching are separate from scan latency.
+Mean milliseconds per scan over two warmed passes of the fixed [profile](profile_ocr.py). Fresh-process sparse first scans were 424.26 and 429.84 ms respectively. Cold-start measurements vary. Cache hit rates include duplicate crops inside a batch. Rendering and motion matching are separate from scan latency.
 
 | Workload | Scan before → after | Detector before → after | Recognition before → after | Geometry before → after | Cache hits |
 | --- | --- | --- | --- | --- | ---: |
@@ -154,16 +154,16 @@ The initial production baseline averaged 556.74 ms per web scan over two passes.
 
 ## Phase 4.2.5 · Independent public sample
 
-[ScreenLeak results and comparison](evaluation/SCREENLEAK.md) on frozen 83820cd, protocol 24fbb8e. Native independent CUDA scans on the same RTX 3060 Laptop GPU. Across 30 synthetic screenshots, IoU 0.50 precision/recall/F1 reached 67.57/89.29/76.92%. Two of 28 boxes had zero coverage. Mean/median/P95 scan latency was 207.66/190.33/274.52 ms. Keep separate from WebPII given sparse layouts and tighter boxes.
+[ScreenLeak results and comparison](SCREENLEAK.md) on frozen 83820cd, protocol 24fbb8e. Native independent CUDA scans on the same RTX 3060 Laptop GPU. Across 30 synthetic screenshots, IoU 0.50 precision/recall/F1 reached 67.57/89.29/76.92%. Two of 28 boxes had zero coverage. Mean/median/P95 scan latency was 207.66/190.33/274.52 ms. Keep separate from WebPII given sparse layouts and tighter boxes.
 
 ## Phase 4.3 · Temporal privacy
 
-[Matched evaluation](evaluation/TEMPORAL.md) on frozen 83820cd with the RTX 3060 Laptop GPU, 720p30, 10 Hz requested, two-second delay, three trials per mode. Strict exposed 0/529 sensitive releases and omitted 1,076 sensitive inputs. Smooth exposed 6/1,605 sensitive releases and omitted none. Unique FPS was 3.97 and 8.98 respectively. Many input panels were identical. This workload differs from earlier motion stress tests.
+[Matched evaluation](TEMPORAL.md) on frozen 83820cd with the RTX 3060 Laptop GPU, 720p30, 10 Hz requested, two-second delay, three trials per mode. Strict exposed 0/529 sensitive releases and omitted 1,076 sensitive inputs. Smooth exposed 6/1,605 sensitive releases and omitted none. Unique FPS was 3.97 and 8.98 respectively. Many input panels were identical. This workload differs from earlier motion stress tests.
 
 ## Phase 4.4 · Final performance
 
-[Mixed synthetic replay](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) on 83820cd, RTX 3060 Laptop GPU, 30 FPS input, 10 Hz requested OCR and two-second delay. CUDA Strict/Smooth released 7.08/25.58 FPS at 720p and 6.00/20.06 at 1080p. Single 720p CPU trials released 1.42/21.00 FPS with freezes. The five-minute 720p CUDA Smooth run released 26.83 FPS, 19.23 visually unique, with 950 skipped inputs. Workload differs from Phase 4.3.
+[Mixed synthetic replay](PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) on 83820cd, RTX 3060 Laptop GPU, 30 FPS input, 10 Hz requested OCR and two-second delay. CUDA Strict/Smooth released 7.08/25.58 FPS at 720p and 6.00/20.06 at 1080p. Single 720p CPU trials released 1.42/21.00 FPS with freezes. The five-minute 720p CUDA Smooth run released 26.83 FPS, 19.23 visually unique, with 950 skipped inputs. Workload differs from Phase 4.3.
 
 ## Phase 4.5 · Consolidation audit
 
-[Final report](evaluation/RESULTS.md). No new measurements. The WebPII baseline F1 of 62.00% belongs to the original rules and 61.65% to the frozen revision. Use the matched 486.99 → 405.97 ms comparison for the OCR optimization. The 644.26 ms run overlapped diagnostics. Phase 4.3 and 4.4 unique FPS differ with scene composition, and the initial 4.4 harness attempts are excluded from final rates.
+[Final report](RESULTS.md). No new measurements. The WebPII baseline F1 of 62.00% belongs to the original rules and 61.65% to the frozen revision. Use the matched 486.99 → 405.97 ms comparison for the OCR optimization. The 644.26 ms run overlapped diagnostics. Phase 4.3 and 4.4 unique FPS differ with scene composition, and the initial 4.4 harness attempts are excluded from final rates.

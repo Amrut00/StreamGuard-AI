@@ -36,7 +36,7 @@ Onsets shift from zero-based frame 8 to 9 to 10 within each segment. This spans 
 
 ## Results on the frozen worker
 
-Run `outputs/temporal-4.3-matched/` using the [development laptop](../PROJECT_PLAN.md), RTX 3060 Laptop GPU and Python 3.13.2. All six replays completed at 30.00 input FPS with no reported OCR failures. Each column pools three trials over 105.6 input seconds.
+Run `outputs/temporal-4.3-matched/` using the [test system](RESULTS.md#objectives-and-setup), RTX 3060 Laptop GPU and Python 3.13.2. All six replays completed at 30.00 input FPS with no reported OCR failures. Each column pools three trials over 105.6 input seconds.
 
 | Measure | Strict | Smooth |
 |---|---:|---:|

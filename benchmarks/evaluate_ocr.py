@@ -53,3 +53,7 @@ def main() -> None:
         hit = any(top <= 45 + index * 75 <= bottom for _, top, _, bottom in boxes)
         print(label, "masked" if hit else "clear")
     check_labels(model)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

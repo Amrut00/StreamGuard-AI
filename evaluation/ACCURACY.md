@@ -30,7 +30,7 @@ The run took 972.24 seconds including 2.61 seconds of initialization, a 950.40-s
 
 ## Reproduce from the repository root
 
-The measurements above are the [pre-optimization reference](../BENCHMARKS.md) at `f78c3c2`. To reproduce that code use a separate checkout at that revision with the verified local data and empty output directories. Its original commands use fixed filenames. Re-running inference changes timing data and the predictions file digest even if all polygons match.
+The measurements above are the [pre-optimization reference](BENCHMARKS.md) at `f78c3c2`. To reproduce that code use a separate checkout at that revision with the verified local data and empty output directories. Its original commands use fixed filenames. Re-running inference changes timing data and the predictions file digest even if all polygons match.
 
 ```powershell
 .\.venv\Scripts\python.exe -m unittest discover -s tests
@@ -42,7 +42,7 @@ Timings vary with system load. The inference run checks shard hashes and each se
 
 ### Matched runs from Phase 4.2.2
 
-The [matched results](../BENCHMARKS.md) retain the original denominators. Primary recall remained 59.38% while F1 fell to 59.53%. See the [paired analysis](FAILURES.md) for the difference between localizing a form control and protecting its visible text.
+The [matched results](BENCHMARKS.md) retain the original denominators. Primary recall remained 59.38% while F1 fell to 59.53%. See the [paired analysis](FAILURES.md) for the difference between localizing a form control and protecting its visible text.
 
 Use a fresh directory name for each run. The commands below use the current production rules and the original scorer. The first two commands require the verified manifest and shards. The last also needs the exact Phase 4.2 predictions and Phase 4.2.1 geometry in their original local directories.
 
@@ -92,7 +92,7 @@ All 52 negatives are Amazon screenshots (25 carts, 25 cross-sell pages and two p
 
 ## Phase 4.2.3 · Sequential comparison
 
-See the [matched table](../BENCHMARKS.md) and [diagnostics](FAILURES.md). Run from Phase 4.2.3 with the verified data, after the tests finish. Use fresh names on each repeat. Loading the previous package from a local Git archive keeps the working tree intact. The inference runner and scoring logic are unchanged from `c48aaee`. Only the comparison tool adds a named reference option.
+See the [matched table](BENCHMARKS.md) and [diagnostics](FAILURES.md). Run from Phase 4.2.3 with the verified data, after the tests finish. Use fresh names on each repeat. Loading the previous package from a local Git archive keeps the working tree intact. The inference runner and scoring logic are unchanged from `c48aaee`. Only the comparison tool adds a named reference option.
 
 ```powershell
 $python = ".\.venv\Scripts\python.exe"
