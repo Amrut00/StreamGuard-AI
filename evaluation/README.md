@@ -93,3 +93,7 @@ The sample contains 149 full, 278 partial and 73 empty variants from 375 source 
 196 rows have targets, 296 are ignore-only and 8 have no PII annotations. Only the latter are negative candidates. The full split has 75 such rows. There were 17 repeated decoded images (one positive, two negative candidates and 14 ignore-only). After removing repeats there are 483 images, 228 target boxes and just six distinct negative candidates. Thumbnail inspection of those six found no obvious target values. Review at native resolution before scoring.
 
 For later evaluation, count exact duplicates once and group related variants by source page. Report per-category recall, field versus text coverage and false masks on reviewed negatives. Exclude uncertain and unsupported regions from false-positive counts. Use manual glyph checks for incomplete redaction because field boxes include whitespace. Do not infer live tracking, FPS or broad false-positive rates from these static pages.
+
+## Independent validation
+
+[ScreenLeak preparation, frozen protocol and results](SCREENLEAK.md) cover all public image samples. Keep this check separate from WebPII development scores.

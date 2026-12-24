@@ -35,3 +35,5 @@ Added [stage and resource measurements](evaluation/PERFORMANCE.md) and playback 
 ## Phase 4.2.5 · Independent validation
 
 Added a pinned, text-free [ScreenLeak manifest workflow](evaluation/SCREENLEAK.md) and annotation conversion tests.
+
+Evaluated frozen production on the full public sample. Added a local scoring runner and a separate comparison with the WebPII development results.

@@ -27,3 +27,12 @@ All items below were open at the pre-optimization checkpoint. Severity reflects 
 | --- | --- | --- | --- | --- | --- |
 | E1 · Limited negative diversity | High | Open | All 52 [reviewed negatives](evaluation/README.md) come from three Amazon layouts. | Obtain independently reviewed negatives from documents, games and other interfaces. | Publish per-domain counts and unexpected mask rates separately. |
 | E2 · Box IoU versus foreground coverage | High | Open | [Audit](evaluation/FAILURES.md) found 465 IoU misses with full estimated stroke coverage. Conversely, 62 boxes had overlap without estimated stroke coverage. | Add manually validated text boundaries alongside the official benchmark. | Compare both methods on an independent labelled sample. Report disagreements and retain the original denominator. |
+
+## Phase 4.2.5 · Independent evidence
+
+E1 and E2 remain open. [ScreenLeak](evaluation/SCREENLEAK.md) adds five sparse clean screens and tight rectangles without glyph labels.
+
+| Issue | Severity | Status | Evidence | Proposed action | Verification |
+|---|---|---|---|---|---|
+| Independent screenshot misses | High | Open | One Outlook email and one phone had zero overlap. | Investigate on separate synthetic mail fixtures after the freeze. | Check both box and visible text coverage on fresh data. |
+| Terminal excess masks | Medium | Open | 11 unmatched predictions across five Terminal screens at IoU 0.50. | Review title and prompt annotations independently. | Count false alarms on new clean terminal fixtures. |

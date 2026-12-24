@@ -4,7 +4,7 @@
 
 StreamGuard AI previews a selected Windows application and hides sensitive text locally. It combines Windows Graphics Capture, RapidOCR, ONNX Runtime and OpenCV. No cloud OCR service or recording is required.
 
-**Phase 4.2.4 · OCR performance. Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
+**Phase 4.2.5 · [Independent validation](evaluation/SCREENLEAK.md). Experimental and unsafe for live broadcasting.** OCR can miss text in either mode. Use fictional data for testing.
 
 ## Run on Windows
 

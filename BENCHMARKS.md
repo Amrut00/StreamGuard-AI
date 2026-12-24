@@ -151,3 +151,7 @@ Recognition session time was 318.22 → 320.76 ms, including transfers and synch
 ### Alternatives rejected
 
 The initial production baseline averaged 556.74 ms per web scan over two passes. RapidOCR already sorts by aspect ratio. Batch 18 increased mean output from 112 to 145 MiB per page, took 2,145 ms per scan and changed polygons on 2/12 pages. Dropping the cache changed grouping on misses, changed one page's masks and slowed motion scans from 111.61 to 139.06 ms. One ONNX intra-op thread averaged 566.29 ms per page. The cuDNN DEFAULT trial emitted convolution fallback warnings, changed one page and averaged 2,152 ms on its first pass. It was stopped early. Retained batch six, four threads, HEURISTIC, native crops and bounded exact reuse. No device binding changes because downstream decoding still consumes CPU arrays. No crop or feature was skipped for throughput.
+
+## Phase 4.2.5 · Independent public sample
+
+[ScreenLeak results and comparison](evaluation/SCREENLEAK.md) on frozen 83820cd, protocol 24fbb8e. Native independent CUDA scans on the same RTX 3060 Laptop GPU. Across 30 synthetic screenshots, IoU 0.50 precision/recall/F1 reached 67.57/89.29/76.92%. Two of 28 boxes had zero coverage. Mean/median/P95 scan latency was 207.66/190.33/274.52 ms. Keep separate from WebPII given sparse layouts and tighter boxes.

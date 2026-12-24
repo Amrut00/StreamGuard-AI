@@ -284,3 +284,7 @@ Pending follow-up includes longer matched runs with real video and visual checks
 ## Phase 4.2.5 · Selection freeze
 
 Verified all 30 pinned ScreenLeak samples and reviewed alignment before inference. [Protocol and manifest digest](evaluation/SCREENLEAK.md). Production remains at 83820cd.
+
+### Independent run complete
+
+Scored the entire public sample on CUDA and reproduced the summary by replaying saved polygons. Both suites passed (88 application and 10 evaluation tests). [Findings](evaluation/SCREENLEAK.md) include two uncovered Outlook values and extra Terminal masks. No changes to production, thresholds or historic runs. Stopped at Phase 4.2.5.
