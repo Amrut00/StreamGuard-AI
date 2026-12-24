@@ -288,3 +288,7 @@ Verified all 30 pinned ScreenLeak samples and reviewed alignment before inferenc
 ### Independent run complete
 
 Scored the entire public sample on CUDA and reproduced the summary by replaying saved polygons. Both suites passed (88 application and 10 evaluation tests). [Findings](evaluation/SCREENLEAK.md) include two uncovered Outlook values and extra Terminal masks. No changes to production, thresholds or historic runs. Stopped at Phase 4.2.5.
+
+## Phase 4.3 · Reproducible video trials
+
+Added 16 labelled scenarios, three event offsets, matched CUDA playback traces and offline privacy metrics. [Protocol and commands](evaluation/TEMPORAL.md). A first trace export failed on NumPy coordinates. Converted geometry to plain numbers and restarted the full sequence in a fresh directory.

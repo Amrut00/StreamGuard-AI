@@ -37,3 +37,7 @@ Added [stage and resource measurements](evaluation/PERFORMANCE.md) and playback 
 Added a pinned, text-free [ScreenLeak manifest workflow](evaluation/SCREENLEAK.md) and annotation conversion tests.
 
 Evaluated frozen production on the full public sample. Added a local scoring runner and a separate comparison with the WebPII development results.
+
+## Phase 4.3 · Video and temporal privacy
+
+Added a [matched synthetic replay and offline scorer](evaluation/TEMPORAL.md) for the frozen worker. Separates unique video, display holds, unshown events and pixel-level exposures.
