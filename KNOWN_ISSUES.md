@@ -36,3 +36,7 @@ E1 and E2 remain open. [ScreenLeak](evaluation/SCREENLEAK.md) adds five sparse c
 |---|---|---|---|---|---|
 | Independent screenshot misses | High | Open | One Outlook email and one phone had zero overlap. | Investigate on separate synthetic mail fixtures after the freeze. | Check both box and visible text coverage on fresh data. |
 | Terminal excess masks | Medium | Open | 11 unmatched predictions across five Terminal screens at IoU 0.50. | Review title and prompt annotations independently. | Count false alarms on new clean terminal fixtures. |
+
+## Phase 4.3 · Temporal evidence
+
+[V1–V3 remain open](evaluation/TEMPORAL.md). Three Smooth rotation releases lost foreground pixels under propagated masks. All three single-frame flashes escaped Smooth OCR, while Strict omitted two. Strict averaged 9.85 releases/s with 3.97 visual changes/s. No live throughput or general safety claim follows from this synthetic replay.

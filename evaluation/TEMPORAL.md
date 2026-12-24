@@ -33,3 +33,69 @@ Onsets shift from zero-based frame 8 to 9 to 10 within each segment. This spans 
 - Flicker counts switches between full and incomplete protection on consecutive releases of the same visible event. It includes changes due to editing. A tracking-loss proxy counts leaking uninspected releases for a value fully covered in at least one inspected release of that event. This measures failed continuity, without identifying whether a tracker, missing anchor or changed content caused it. The report also counts leaking releases with propagated masks. Strict can backtrack inspected frames.
 - Scan rate counts completed scans per input second including completion during drain. Latency uses production scan time. Delay measures submission timestamp to render completion. Frozen seconds integrate explicit FROZEN states. Additional time holding a release beyond one nominal frame interval is reported separately and includes ordinary sampling and scheduling jitter.
 - Process CPU is normalized by logical processors and includes generation and rendering. RAM is peak sampled process working set. NVIDIA samples every 500 ms give whole-device utilization and peak used VRAM, including other applications. No inference about capture or monitor refresh overhead follows from headless results.
+
+## Results on the frozen worker
+
+Run `outputs/temporal-4.3-matched/` using the [development laptop](../PROJECT_PLAN.md), RTX 3060 Laptop GPU and Python 3.13.2. All six replays completed at 30.00 input FPS with no reported OCR failures. Each column pools three trials over 105.6 input seconds.
+
+| Measure | Strict | Smooth |
+|---|---:|---:|
+| Inputs released / submitted | 1,040 / 3,168 | 3,168 / 3,168 |
+| Skipped inputs / unscanned inputs | 2,128 / 2,128 | 0 / 2,185 |
+| Visually changed / repeated releases | 419 / 621 | 948 / 2,220 |
+| Unique FPS | 3.97 | 8.98 |
+| Completed scans/s | 9.85 | 9.31 |
+| Mean / P95 scan ms | 71.33 / 100.50 | 74.77 / 105.69 |
+| Mean delay s | 2.003 | 2.004 |
+| Explicit freeze / excess hold s | 0 / 70.93 | 0 / 1.85 |
+| Process CPU / device GPU | 5.30% / 30.56% | 6.09% / 31.73% |
+| Peak RAM / device VRAM MiB | 1,364 / 2,462 | 1,459 / 2,081 |
+| Sensitive inputs never released | 1,076 / 1,605 | 0 / 1,605 |
+| Leaks / sensitive releases | 0 / 529 | 6 / 1,605 (0.374%) |
+| Leaks / all releases | 0 / 1,040 | 6 / 3,168 (0.189%) |
+| Exposed / shown events | 0 / 52 | 5 / 54 (9.26%) |
+| Exposed / scheduled events | 0 / 54 | 5 / 54 |
+| Events never shown | 2 | 0 |
+| Private ink covered | 100% | 99.817% |
+| Ordinary ink masked | 0 / 7,746,956 | 0 / 23,627,304 |
+| Excess share of masked area | 76.88% | 77.18% |
+| Episodes / total exposed ms | 0 / 0 | 6 / 196.01 |
+| Mean / longest episode ms | undefined / 0 | 32.67 / 35.45 |
+| Exposed time / sensitive display time | 0% | 0.366% |
+| Exposed time / all display time | 0% | 0.186% |
+| Protection switches / adjacent pairs | 0 / 573 | 3 / 1,839 |
+| Tracking loss proxy / opportunities | N/A | 3 / 1,109 |
+| Leaks on releases with propagated masks | 0 / 141 | 3 / 1,293 |
+
+### Scenario breakdown
+
+Each cell gives exposed / displayed sensitive releases. The HUD has only public text. No public pixels were masked in any scenario.
+
+| Scenario | Strict | Smooth |
+|---|---:|---:|
+| Static | 0/47 | 0/144 |
+| Slow entry | 0/47 | 0/144 |
+| Fast entry | 0/47 | 0/144 |
+| Backspace and edit | 0/48 | 0/144 |
+| Vertical scroll | 0/46 | 0/144 |
+| Horizontal scroll | 0/48 | 0/144 |
+| Translation and rotation | 0/48 | 3/144 |
+| Partial occlusion | 0/48 | 0/144 |
+| Scene cut | 0/48 | 0/144 |
+| Three values | 0/48 | 0/144 |
+
+| Flash frames | Strict releases | Smooth releases | Strict exposed / shown events | Smooth exposed / shown events |
+|---:|---:|---:|---:|---:|
+| 1 | 0/1 | 3/3 | 0/1 | 3/3 |
+| 3 | 0/3 | 0/9 | 0/3 | 0/3 |
+| 6 | 0/6 | 0/18 | 0/3 | 0/3 |
+| 15 | 0/14 | 0/45 | 0/3 | 0/3 |
+| 30 | 0/30 | 0/90 | 0/3 | 0/3 |
+
+### Failure analysis and limits
+
+The closest Smooth scan to each single-frame flash was offset by −1, +1 and −2 source frames respectively. All three were fully exposed. Delaying output cannot guarantee a reference for content that vanishes between scans. Strict omitted two of these events and censored the one selected.
+
+The other three leaks occurred at the first or last frame of a moving, rotated email in two trials. All three were uninspected with one propagated mask. They left 154, 196 and 196 pixels visible across the three releases. A partial stroke is enough to fail the pixel test. This does not establish readability. No other uninspected sensitive release leaked.
+
+Smooth delivered every input with many identical panels. Unique FPS here measures visual change, not maximum playback capacity. Strict's low rate reflects both repeated images and inspection-only sampling. Normal padding covers substantial blank space even with zero ordinary ink loss. The fixed font, high contrast, familiar fictional formats, partial occluder and three offsets per duration limit generalization. Neither mode is certified safe for broadcasting. Real scheduling and GPU load can change subsequent results.

@@ -97,3 +97,7 @@ For later evaluation, count exact duplicates once and group related variants by 
 ## Independent validation
 
 [ScreenLeak preparation, frozen protocol and results](SCREENLEAK.md) cover all public image samples. Keep this check separate from WebPII development scores.
+
+## Video and temporal privacy
+
+[Phase 4.3](TEMPORAL.md) uses fictional pixel-labelled video and measured display intervals. Its foreground metrics are separate from screenshot box coverage.

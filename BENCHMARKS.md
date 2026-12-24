@@ -155,3 +155,7 @@ The initial production baseline averaged 556.74 ms per web scan over two passes.
 ## Phase 4.2.5 · Independent public sample
 
 [ScreenLeak results and comparison](evaluation/SCREENLEAK.md) on frozen 83820cd, protocol 24fbb8e. Native independent CUDA scans on the same RTX 3060 Laptop GPU. Across 30 synthetic screenshots, IoU 0.50 precision/recall/F1 reached 67.57/89.29/76.92%. Two of 28 boxes had zero coverage. Mean/median/P95 scan latency was 207.66/190.33/274.52 ms. Keep separate from WebPII given sparse layouts and tighter boxes.
+
+## Phase 4.3 · Temporal privacy
+
+[Matched evaluation](evaluation/TEMPORAL.md) on frozen 83820cd with the RTX 3060 Laptop GPU, 720p30, 10 Hz requested, two-second delay, three trials per mode. Strict exposed 0/529 sensitive releases and omitted 1,076 sensitive inputs. Smooth exposed 6/1,605 sensitive releases and omitted none. Unique FPS was 3.97 and 8.98 respectively. Many input panels were identical. This workload differs from earlier motion stress tests.

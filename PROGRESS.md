@@ -292,3 +292,5 @@ Scored the entire public sample on CUDA and reproduced the summary by replaying 
 ## Phase 4.3 · Reproducible video trials
 
 Added 16 labelled scenarios, three event offsets, matched CUDA playback traces and offline privacy metrics. [Protocol and commands](evaluation/TEMPORAL.md). A first trace export failed on NumPy coordinates. Converted geometry to plain numbers and restarted the full sequence in a fresh directory.
+
+Completed six matched CUDA runs and scored 4,208 releases offline. Verified three SVGs and checked timing offsets for the leaks. Both test suites passed (88 application, 15 evaluation). [Results and limitations](evaluation/TEMPORAL.md). No production changes or Phase 4.4 work.
