@@ -43,3 +43,7 @@ Evaluated frozen production on the full public sample. Added a local scoring run
 Added a [matched synthetic replay and offline scorer](evaluation/TEMPORAL.md) for the frozen worker. Separates unique video, display holds, unshown events and pixel-level exposures.
 
 Recorded six matched CUDA runs, including missed short events, tracking losses, held exposure and resource use. Production remains frozen.
+
+## Phase 4.4 · Performance and resources
+
+Added [sequential replay, resource sampling and offline reporting](evaluation/PERFORMANCE.md#phase-44--performance-and-resource-benchmarking) with separate warm-up, scan and playback measurements.

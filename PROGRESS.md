@@ -294,3 +294,7 @@ Scored the entire public sample on CUDA and reproduced the summary by replaying 
 Added 16 labelled scenarios, three event offsets, matched CUDA playback traces and offline privacy metrics. [Protocol and commands](evaluation/TEMPORAL.md). A first trace export failed on NumPy coordinates. Converted geometry to plain numbers and restarted the full sequence in a fresh directory.
 
 Completed six matched CUDA runs and scored 4,208 releases offline. Verified three SVGs and checked timing offsets for the leaks. Both test suites passed (88 application, 15 evaluation). [Results and limitations](evaluation/TEMPORAL.md). No production changes or Phase 4.4 work.
+
+## Phase 4.4 · Benchmark harness
+
+The first harness missed one scan timing and twice fell behind input submission at 1080p Smooth. Preserved exploratory traces separately. Protocol 2 records completions at timeline publication and submits due inputs before another playback poll. Verified all 15 final traces, six SVG files and 107 tests without production changes.

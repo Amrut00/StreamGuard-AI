@@ -50,3 +50,38 @@ foreach ($version in 'before','after','after','before') {
     }
 }
 ```
+
+# Phase 4.4 · Performance and resource benchmarking
+
+## Scope and reproduction
+
+These are headless, real-time synthetic replays. The frozen [production pipeline](../streamguard/ocr.py) at 83820cd performs OCR, buffering, tracking and masking. There is no Windows capture source, display refresh, overlay, encoder or network. Use [Phase 4.3](TEMPORAL.md) for pixel-level temporal privacy and [Phase 4.2.5](SCREENLEAK.md) for independent screenshot results. Neither is repeated or pooled here.
+
+Run from the project root with the existing CUDA virtual environment, NVIDIA driver and NVIDIA System Management Interface available. Choose a new run name to protect earlier measurements.
+
+```powershell
+.\.venv\Scripts\python.exe evaluation/run_performance.py --run performance-repeat
+.\.venv\Scripts\python.exe evaluation/report_performance.py --run performance-repeat
+.\.venv\Scripts\python.exe -m unittest discover -s tests
+.\.venv\Scripts\python.exe -m unittest discover -s evaluation
+```
+
+- `run_performance.py` schedules fresh processes sequentially and writes timing and resource traces under the ignored `outputs/<run>/`. No images, text or OCR predictions are saved. A missing trial can be run with the same name and `--index N`. Existing traces are never overwritten.
+- `performance_metrics.py` aligns submissions, scan completions and releases by original input and pools observations within a configuration. `test_performance.py` checks window clipping, duplicate handling, timing, missing data and queue bounds.
+- `report_performance.py` requires a complete, matching protocol. The new `report/` folder contains aggregate JSON, Markdown tables, six CSVs (overall, trials, workloads, ranges, cycles, minutes), four resource bar charts and two sustained time-series SVGs. These files remain local.
+
+## Test environment
+
+Windows x64 build 26300, Core i7-12700H (20 logical processors), 16 GB RAM, GeForce RTX 3060 Laptop GPU with 6 GiB VRAM and driver 580.88. Python 3.13.2, NumPy 2.5.5, OpenCV 5.1.0.95, RapidOCR 3.6.0, ONNX Runtime GPU 1.24.4 and cuDNN package 9.10.2.21. Both detector and recognizer must use the requested provider.
+
+## Matched protocol
+
+Each process loads its worker, then plays four seconds of desktop warm-up. Timed inputs begin at zero after warm-up. Another two seconds of ongoing input keep the pipeline active as the last measured frames become eligible. Initialization means worker construction until provider readiness, excluding interpreter startup. Warm-up means scans on preroll frames, including the first inference. First encounters with motion and dense text are included in the measured workload.
+
+- One 12-second cycle is 360 planned inputs. The first four seconds reuse the [moving video scene](../benchmarks/video_benchmark.py). Four seconds of dense project rows and fictional email addresses scroll vertically. A contact settings panel stays still for two seconds, then its email field changes for two seconds. 1080p uses a linear 1.5× enlargement of the 720p source before submission, maintaining the same text and motion. This tests more pixels at constant layout density.
+- Three CUDA trials per resolution and mode, one exploratory CPU run per mode at 720p, plus 25 continuous cycles in a single five-minute 720p Smooth CUDA run. Timings exclude report generation. The settings are 30 FPS offered input, 10 Hz requested scans, two-second delay, 1,024 MiB buffer budget, native preview, detector side limit 1280, default categories, confidence 0.5, context threshold 4 and six-pixel padding. No production settings or models were adjusted.
+- The replay polls the production worker on the same thread that generates inputs. It catches up on due submissions after a slow call. Synthetic frames can consequently arrive in bursts. Input FPS uses elapsed time between first and last submissions. Released and unique FPS divide observed counts by scheduled seconds. Only a pixel change from the previous rendered image counts as visually unique. A static UI can have zero changes despite regular releases.
+- The worker publishes results under its existing lock. A timing observer records the scan after the original timeline method returns. Scan statistics pool completed production scan times for timed inputs, including preprocessing and privacy rules. The scan rate is completed scans per scheduled input second. Whole-run release gaps use consecutive render completions within the same trial. Smaller P95 gaps mean more consistent delivery. Delay runs from submission to completed native render and visual comparison. It excludes source generation and monitor refresh.
+- Skipped inputs lack an observed release in the playback window. Unscanned inputs lack an OCR completion. These groups can overlap. Strict intentionally samples inspected inputs. Smooth can release uninspected inputs and can drop old buffered frames under load. Frozen seconds integrate explicit worker freeze flags over delayed playback. A large release gap need not set this flag.
+- CPU measures process time as a percentage of total logical processor capacity. RAM is the process working set sampled after each submission. Both include replay overhead, Python traces and rendering. Queue samples count pending timeline frames immediately after submission, before polling. The queue excludes current display and in-flight references. GPU and VRAM are **device-wide** NVIDIA samples approximately every 500 ms. They include other applications even during CPU trials. Peaks are sampled maxima. Resource windows align to timed input, while output measurements follow the corresponding delayed inputs.
+- Results pool counts and scan observations over repetitions. Ranges use individual trial estimates. Tail percentiles, especially CPU P99, are descriptive given the small samples. No confidence interval or real broadcast capacity is implied.
