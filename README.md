@@ -4,9 +4,9 @@
 
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB) ![OpenCV](https://img.shields.io/badge/OpenCV-5.1-5C3EE8) ![RapidOCR](https://img.shields.io/badge/RapidOCR-3.6-00796B) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-CUDA-476A22) ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
 
-[**▶ Watch the demo** · 39 seconds · MP4](https://github.com/Amrut00/StreamGuard-AI/raw/refs/heads/main/assets/StreamGuard-AI-Demo.mp4)
+## Demo
 
-[![StreamGuard masks contact details in Notepad while leaving subscriber and view counts readable. Watch the Notepad and Gmail sign-in demo.](assets/preview.png)](https://github.com/Amrut00/StreamGuard-AI/raw/refs/heads/main/assets/StreamGuard-AI-Demo.mp4)
+https://github.com/user-attachments/assets/9e162aab-f52b-4a83-85a3-267b60af1890
 
 ## What viewers see
 
