@@ -22,8 +22,8 @@ The capture thread supplies native-resolution frames. A background worker reads 
 
 | Playback mode | What you see |
 | --- | --- |
-| Strict (default) | Only OCR-inspected frames. Slow scans can make the preview choppy. |
-| Smooth | More frequent updates with masks tracked between scans. Short-lived values can slip through. |
+| Strict (`--mode strict`) | Only OCR-inspected frames. Slow scans can make the preview choppy. |
+| Smooth (default with `--privacy`) | More frequent updates with masks tracked between scans. Short-lived values can slip through. |
 
 Both modes use a two-second delay by default. The buffer lets later detections protect earlier frames before display.
 

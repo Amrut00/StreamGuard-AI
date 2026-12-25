@@ -439,4 +439,6 @@ The final revision included seven charts and **107 passing tests** across the ap
 
 The repository was simplified to the Windows application, dependencies and three guides. The [archived evaluation revision](https://github.com/Amrut00/StreamGuard-AI/tree/6b7949717f17f9154be649b62c88daeade79f5ef) retains the test suites, scripts, reports and charts.
 
+**Playback default.** The command-line preview now selects Smooth when `--privacy` is used without a mode. `--mode strict` keeps inspected-only playback available. The 30 FPS setting is a cap. Actual throughput depends on the workload.
+
 **Current limitation.** Brief appearances, rapid motion and OCR errors can still expose sensitive information. Use fictional data for local demonstrations.

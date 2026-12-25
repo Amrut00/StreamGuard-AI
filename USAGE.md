@@ -12,7 +12,7 @@ Choose a unique part of a visible window title. If several windows match, use a 
 .\.venv\Scripts\python.exe preview.py --help
 ```
 
-Run one command at a time. Focus the preview and press **Q** or **Esc** to stop. Without `--privacy`, OCR is off. Smooth mode requires it.
+Run one command at a time. Focus the preview and press **Q** or **Esc** to stop. Without `--privacy`, OCR is off. With `--privacy`, playback defaults to Smooth. It targets 30 FPS and can miss brief text between scans. Use `--mode strict` for inspected frames only.
 
 ## Choose a device
 

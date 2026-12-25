@@ -159,7 +159,8 @@ def main() -> int:
     parser.add_argument("--fps", type=int, choices=(30, 60), default=30)
     parser.add_argument("--benchmark", type=int, metavar="SECONDS", help="Measure for 1-600 seconds")
     parser.add_argument("--privacy", action=argparse.BooleanOptionalAction, default=False)
-    parser.add_argument("--mode", choices=("strict", "smooth"), default="strict")
+    parser.add_argument("--mode", choices=("strict", "smooth"),
+                        help="Privacy playback (default: smooth). Use strict for inspected frames only.")
     parser.add_argument("--buffer-mib", type=int, default=1024)
     parser.add_argument("--ocr-side", type=int, default=1280, help="Detector long-side limit")
     parser.add_argument("--device", choices=("auto", "cuda", "cpu"), default="auto")
@@ -191,7 +192,7 @@ def main() -> int:
         capture = WindowCapture(select_window(args.window), args.fps)
         if args.privacy:
             worker = Worker(args.ocr_hz, args.confidence, words, categories, args.device, args.delay,
-                            args.mode, args.fps, args.buffer_mib, args.ocr_side, args.context_threshold)
+                            args.mode or "smooth", args.fps, args.buffer_mib, args.ocr_side, args.context_threshold)
         preview(capture, args.resolution, args.benchmark, worker, regions, args.padding)
     except KeyboardInterrupt:
         return 0
