@@ -14,8 +14,6 @@ Use the preview to demonstrate a checkout form, record a software tutorial or wa
 | Phone: +1 202 555 0147 | Phone: ████████████ |
 | Score: 150000 | Score: 150000 |
 
-> **Only the preview is redacted.** Share or record that window. The original application stays visible and unchanged. Use fictional data for demos because OCR can miss text, especially during rapid motion or brief appearances.
-
 ## How it works
 
 ```mermaid
