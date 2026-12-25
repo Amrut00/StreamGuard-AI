@@ -1,3 +1,0 @@
-# Install alongside the project requirements in .venv.
-pyarrow==21.0.0
-requests==2.34.2
