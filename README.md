@@ -1,12 +1,45 @@
 # StreamGuard AI
 
-StreamGuard AI captures one Windows application and hides sensitive text in a delayed local preview. It uses RapidOCR and ONNX Runtime to read text, then applies opaque masks with OpenCV. Processing runs locally on CPU or NVIDIA CUDA.
+**Real-time sensitive text redaction for Windows applications.** StreamGuard AI reads text in a selected window and covers sensitive values in a delayed preview. All inference runs locally on CPU or NVIDIA GPU.
 
-**Use fictional data for demos.** This experimental preview can miss brief or moving text. It does not change the original window or protect other capture software.
+![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB) ![OpenCV](https://img.shields.io/badge/OpenCV-5.1-5C3EE8) ![RapidOCR](https://img.shields.io/badge/RapidOCR-3.6-00796B) ![ONNX Runtime](https://img.shields.io/badge/ONNX_Runtime-CUDA-476A22) ![Windows x64](https://img.shields.io/badge/Windows-x64-0078D4)
+
+## What viewers see
+
+Use the preview to demonstrate a checkout form, record a software tutorial or walk through a support ticket while keeping surrounding instructions readable.
+
+| Example input | Intended preview |
+| --- | --- |
+| Email: demo@example.org | Email: ████████████ |
+| Phone: +1 202 555 0147 | Phone: ████████████ |
+| Score: 150000 | Score: 150000 |
+
+> **Only the preview is redacted.** Share or record that window. The original application stays visible and unchanged. Use fictional data for demos because OCR can miss text, especially during rapid motion or brief appearances.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[Windows Graphics Capture] --> B[Native frames]
+    B --> C[Background OCR · RapidOCR and ONNX Runtime]
+    B --> D[Delayed frame buffer]
+    C --> E[Pattern and label matching]
+    E --> F[Polygon masks]
+    D --> G[Frame selection and mask tracking]
+    F --> G
+    G --> H[OpenCV redacted preview]
+```
+
+The matcher uses nearby labels to distinguish phone numbers from scores and order IDs. It also checks emails, payment cards, Indian PANs, explicit usernames and custom keywords. Character coordinates let masks follow tilted text. Fixed regions can cover known fields.
+
+Both modes use a two-second buffer by default, giving later scans time to protect earlier frames.
+
+- **Smooth** tracks masks between OCR scans for more fluid playback. This is the default with `--privacy`.
+- **Strict** displays only inspected frames. Slow scans can make playback choppy.
 
 ## Quick start
 
-On Windows x64 with Python 3.13, open PowerShell in the project folder. Open a visible Notepad window and type `Email: demo@example.org`. Then run
+On Windows x64 with Python 3.13, open Notepad and type `Email: demo@example.org`. Run these commands in PowerShell from the project root.
 
 ```powershell
 python -m venv .venv
@@ -14,17 +47,25 @@ python -m venv .venv
 .\.venv\Scripts\python.exe preview.py --window "Notepad" --privacy
 ```
 
-Press **Q** or **Esc** in the preview to exit. Keep `--privacy` enabled for OCR redaction.
+Press **Q** or **Esc** in the preview to exit. Add `--mode strict` for inspected frames only. Omitting `--privacy` disables OCR.
 
-## How it works
+## Measured results
 
-The capture thread supplies native-resolution frames. A background worker reads text and checks patterns and nearby labels for emails, phone numbers, payment cards, Indian PANs, usernames and custom keywords. Character positions let the renderer mask individual values on the same line.
+Tests ran on an RTX 3060 Laptop GPU. Screenshot scores use a 0.50 intersection-over-union threshold for matching masks to annotated regions.
 
-| Playback mode | What you see |
+| Evaluation | Result |
 | --- | --- |
-| Strict (`--mode strict`) | Only OCR-inspected frames. Slow scans can make the preview choppy. |
-| Smooth (default with `--privacy`) | More frequent updates with masks tracked between scans. Short-lived values can slip through. |
+| ScreenLeak independent sample · 30 screenshots | **89.29% recall** (25/28 targets), 76.92% F1 |
+| WebPII development set · 1,646 screenshots | 61.65% F1 |
+| OCR optimization on WebPII | **16.6% lower mean scan time**, with identical masks on all 1,646 images |
+| Synthetic 720p Smooth playback | **30 unique FPS** during continuous motion and 17.33 during dense scrolling |
 
-Both modes use a two-second delay by default. The buffer lets later detections protect earlier frames before display.
+In a separate synthetic video test, Smooth covered **99.82% of sensitive text pixels** but exposed part of **5 of 54 events**, including all three single-frame flashes. These results do not establish live broadcast safety.
 
-[Usage and configuration](USAGE.md) · [Project history and measured results](PROGRESS.md)
+## Future scope
+
+- Improve tracking during rapid motion and reduce exposure between OCR scans.
+- Expand multilingual detection and test more applications with realistic background text.
+- Add an OBS output with synchronized audio and a manual emergency mask.
+
+[Usage and GPU setup](USAGE.md) · [Development history](PROGRESS.md) · [Full evaluation report](https://github.com/Amrut00/StreamGuard-AI/blob/6b7949717f17f9154be649b62c88daeade79f5ef/evaluation/RESULTS.md)
