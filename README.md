@@ -58,7 +58,6 @@ Tests ran on an RTX 3060 Laptop GPU. Screenshot scores use a 0.50 intersection-o
 | Evaluation | Result |
 | --- | --- |
 | ScreenLeak independent sample · 30 screenshots | **89.29% recall** (25/28 targets), 76.92% F1 |
-| WebPII development set · 1,646 screenshots | 61.65% F1 |
 | OCR optimization on WebPII | **16.6% lower mean scan time**, with identical masks on all 1,646 images |
 | Synthetic 720p Smooth playback | **30 unique FPS** during continuous motion and 17.33 during dense scrolling |
 
